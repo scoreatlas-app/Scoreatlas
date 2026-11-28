@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl" translate="no" data-theme="light"><head><meta name="sa-build" content="2026-11-28-3"><meta name="sa-version" content="v115"><meta charset="utf-8"><script>try{if(location.protocol=="http:"&&/(^|\.)scoreatlas\.org$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)}catch(e){}</script>
+<html lang="nl" translate="no" data-theme="light"><head><meta name="sa-build" content="2026-11-28-4"><meta name="sa-version" content="v115"><meta charset="utf-8"><script>try{if(location.protocol=="http:"&&/(^|\.)scoreatlas\.org$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)}catch(e){}</script>
 <link rel="preconnect" href="https://api.scoreatlas.org" crossorigin><script>try{window.__fx0=fetch("https://api.scoreatlas.org/fixtures?date="+new Date().toLocaleDateString("sv-SE")).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}catch(e){}</script><link rel="preconnect" href="https://media.api-sports.io" crossorigin><link rel="dns-prefetch" href="https://en.wikipedia.org"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ScoreAtlas · Live Football Scores</title>
 <meta name="description" content="Live scores, goals, line-ups and standings from every league. Free, in 14 languages.">
@@ -327,6 +327,21 @@ header{padding:8px max(24px,calc((100% - 1280px)/2)) 0}
 .sh .ev .s{font-size:12.5px}
 .sh .ev{margin:7px 0}
 }
+.tl .ev.sb .n{font-size:inherit;color:inherit;font-weight:inherit}
+.sbc{display:flex;width:100%;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-left:3px solid #16a34a;border-radius:10px;padding:5px 8px;box-shadow:0 1px 3px rgba(0,0,0,.06);text-align:left;vertical-align:middle}
+.sbc.h{flex-direction:row-reverse;border-left:1px solid var(--line);border-right:3px solid #16a34a;text-align:right}
+.sbi{flex:0 0 auto;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--pitch) 14%,transparent);color:var(--pitch)}
+.sbt2{flex:1;display:flex;flex-direction:column;min-width:0;line-height:1.25;gap:2px}
+.sin,.sout{display:flex;align-items:flex-start;gap:5px;min-width:0;overflow-wrap:anywhere}
+.sbc.h .sin,.sbc.h .sout{justify-content:flex-end}
+.sin{font-size:13px;font-weight:700;color:var(--tx)}
+.sout{font-size:11.5px;font-weight:500;color:var(--mut)}
+.sin b,.sout b{flex:0 0 auto;margin-top:1px;width:15px;height:15px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center}
+.sin b{background:color-mix(in srgb,#16a34a 16%,transparent);color:#16a34a}
+.sout b{background:color-mix(in srgb,#ef4444 14%,transparent);color:#dc2626}
+.sbc.h .sin,.sbc.h .sout{flex-direction:row-reverse}
+.tl .ev.sb{margin:4px 0}
+.tl .ev .l,.tl .ev .r{min-width:0}.tl .ev.sb .n{display:block;min-width:0}
 .pl{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}.pl:active{opacity:.6}
 
 .sb{grid-template-columns:1fr;gap:12px}
@@ -925,7 +940,7 @@ E.forEach(e=>{if(!ht&&e.time.elapsed>45&&(fin||m.min>45)){o+=mk("Rust");ht=true}
 const sd=evSide(m,e),d=e.detail||"",pn=esc((e.player||{}).name||""),as=esc((e.assist||{}).name||"");let ic="",l1="",l2="",top="",g="",sb=0;
 if(e.type=="Goal"){if(/missed/i.test(d)){ic="✖";l2="penalty gemist"}else{g=" g";sc[sd]++;ic="⚽";top=`(${sc[0]} - ${sc[1]})`;if(/own/i.test(d))l2="eigen doelpunt";else{if(/penalty/i.test(d))l2="penalty";if(as)l2+=(l2?" · ":"")+"assist "+PLK(e.assist)}}l1=PLK(e.player)||"Doelpunt"}
 else if(e.type=="Card"){const sy=/second/i.test(d),rd=/red/i.test(d)||sy;ic=(sy?'<i class="cd y"></i>':"")+`<i class="cd ${/yellow/i.test(d)&&!sy?"y":"rd"}"></i>`;l1=PLK(e.player)||(rd?"Rode kaart":"Gele kaart");l2=sy?"2e gele kaart":esc(rsnC(e.comments))}
-else if(/subst/i.test(e.type)){let out=e.player||{},inn=e.assist||{};if(st.has(inn.name)&&!st.has(out.name)){const t=out;out=inn;inn=t}ic="🔄";sb=1;nsb++;l1=`<span class="in">▲</span> ${PLK(inn)} &nbsp;<span class="out">▼</span> ${PLK(out)}`;l2=""}
+else if(/subst/i.test(e.type)){let out=e.player||{},inn=e.assist||{};if(st.has(inn.name)&&!st.has(out.name)){const t=out;out=inn;inn=t}ic="";sb=1;nsb++;l1=`<span class="sbc${sd==0?" h":""}"><span class="sbt2"><span class="sin"><b title="${SBL()[0]}"><svg viewBox="0 0 10 10" width="9" height="9"><path d="M5 1.5 9 7.5H1z" fill="currentColor"/></svg></b>${PLK(inn)}</span><span class="sout"><b title="${SBL()[1]}"><svg viewBox="0 0 10 10" width="9" height="9"><path d="M5 8.5 1 2.5h8z" fill="currentColor"/></svg></b>${PLK(out)}</span></span></span>`;l2=""}
 else if(/var/i.test(e.type)){ic="📺";l1="VAR";l2=esc(VRN[d]||d)}
 else{l1=pn;l2=esc(d)}
 const cell=sd==0?`${top?`<div class="s">${top}</div>`:""}<div class="n">${l1} ${ic}</div>${l2?`<div class="s">${l2}</div>`:""}`:`${top?`<div class="s">${top}</div>`:""}<div class="n">${ic} ${l1}</div>${l2?`<div class="s">${l2}</div>`:""}`;
@@ -933,6 +948,7 @@ o+=`<div class="ev${g}${sb?" sb":""}"><div class="l">${sd==0?cell:""}</div><div 
 if(!ht&&(fin||(live&&m.min>45)))o+=mk("Rust");
 if(fin)o+=mk("Einde");else if(live)o+=mk("● "+mLab(m),"live");
 const nn=E.some(e=>(e.type=="Goal"||e.type=="Card")&&!(e.player||{}).name);return tvHTML(m)+(nsb?`<div class="sbt"><button class="tab" data-sbt="1">🔄 Wissels tonen (${nsb})</button></div>`:"")+`<div class="tl${nsb?" nosub":""}">${o}</div>`+momHTML(m)+(nn?'<div class="mut" style="text-align:center;margin-top:10px">Voor deze competitie geeft de databron geen spelersnamen, wissels of VAR door.</div>':"")}
+const SBL=()=>({nl:["IN","UIT"],en:["IN","OUT"],us:["IN","OUT"],tr:["GİREN","ÇIKAN"],es:["ENTRA","SALE"],la:["ENTRA","SALE"],de:["REIN","RAUS"],fr:["ENTRE","SORT"],it:["ENTRA","ESCE"],pt:["ENTRA","SAI"],br:["ENTRA","SAI"],zh:["上","下"],ja:["IN","OUT"],ko:["IN","OUT"]})[LANG]||["IN","UIT"];
 function PLK(p){const n=(p||{}).name||"";return p&&p.id&&n?`<span class="pl" data-pid="${p.id}" data-pn="${esc(n)}">${esc(n)}</span>`:esc(n)}
 function evSum(m){if(!m.ev||!m.ev.length)return"";const g=[[],[]];m.ev.filter(e=>e.type=="Goal"&&!/missed|shootout/i.test((e.detail||"")+(e.comments||""))).sort((a,b)=>a.time.elapsed-b.time.elapsed).forEach(e=>{g[evSide(m,e)].push(PLK(e.player)+" "+evMin(e)+(/own/i.test(e.detail||"")?" (OG)":""))});if(!g[0].length&&!g[1].length)return"";return`<div class="evs"><div>${g[0].map(x=>"⚽ "+x).join("<br>")}</div><div>${g[1].map(x=>"⚽ "+x).join("<br>")}</div></div>`}
 let FX={id:0,y:0,n:"",a:null,err:"",ri:-1,sp:false,mem:{}};
