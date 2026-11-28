@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl" translate="no" data-theme="light"><head><meta name="sa-build" content="2026-11-28-4"><meta name="sa-version" content="v115"><meta charset="utf-8"><script>try{if(location.protocol=="http:"&&/(^|\.)scoreatlas\.org$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)}catch(e){}</script>
+<html lang="nl" translate="no" data-theme="light"><head><meta name="sa-build" content="2026-11-28-5"><meta name="sa-version" content="v115"><meta charset="utf-8"><script>try{if(location.protocol=="http:"&&/(^|\.)scoreatlas\.org$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)}catch(e){}</script>
 <link rel="preconnect" href="https://api.scoreatlas.org" crossorigin><script>try{window.__fx0=fetch("https://api.scoreatlas.org/fixtures?date="+new Date().toLocaleDateString("sv-SE")).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}catch(e){}</script><link rel="preconnect" href="https://media.api-sports.io" crossorigin><link rel="dns-prefetch" href="https://en.wikipedia.org"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ScoreAtlas · Live Football Scores</title>
 <meta name="description" content="Live scores, goals, line-ups and standings from every league. Free, in 14 languages.">
@@ -1370,6 +1370,7 @@ if(g("[data-amchk]")){const c=($("amcd").value||"").toUpperCase().trim();if(!c)r
 });
 0;
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-sbt]");if(!b)return;const t=b.closest(".bd3,.sh,body").querySelector(".tl");if(!t)return;const h=t.classList.toggle("nosub"),n=(b.textContent.match(/\((\d+)\)/)||[])[1]||"";b.textContent="🔄 Wissels "+(h?"tonen":"verbergen")+(n?" ("+n+")":"")});
+const LOWT=/\bu\s?-?\d\d\b|youth|reserve|women|kad[ıi]n|femin|\b[2-9]\.\s?lig\b|\b3\.\s?liga|regionalliga|oberliga|derde divisie|tweede divisie|national league|league (one|two)|segunda (b|federaci[oó]n)|tercera|serie [cd]\b|championnat national|\bliga 3\b|amateur|group\s?\d|grup\s?\d/i;
 function main_wed(){let h="";
 if(sport=="Voetbal"){const dk=dkey(day),ms=M.filter(m=>(!onlyLive||m.st=="live")&&(m.api?(m.dt==dk||(day==0&&m.st=="live")):day==0)),g={};ms.forEach(m=>(g[m.lg]=g[m.lg]||[]).push(m));
 const HC=TRU?"Turkey":({nl:"Netherlands",es:"Spain",de:"Germany",fr:"France",it:"Italy",pt:"Portugal",br:"Brazil",en:"England"})[LANG]||"",tops=[];
@@ -1378,7 +1379,7 @@ const TRX=/besiktas|beşiktaş|trabzonspor|galatasaray|fenerbah|basaksehir|başa
 ms.forEach(m=>{const c=m.lg.split(" · ")[0];if(m.api&&c&&c!="World"&&c!="Europe"&&m.hid&&(TC[m.hid]!=c||TC[m.aid]!=c)){TC[m.hid]=c;TC[m.aid]=c;ch=1}});
 if(ch)try{localStorage.setItem("lstc",JSON.stringify(TC))}catch(e){}
 const ih=m=>m.lg.split(" · ")[0]==HC||m.h==HC||m.a==HC||TC[m.hid]==HC||TC[m.aid]==HC||(HC=="Turkey"&&TRX.test(m.h+" "+m.a));
-Object.keys(g).forEach(l=>{const t=g[l].filter(ih);if(!t.length)return;const r=g[l].filter(m=>!ih(m));tops.push([l,t]);if(r.length)g[l]=r;else delete g[l]});
+Object.keys(g).forEach(l=>{if(LOWT.test(l.split(" · ").slice(1).join(" · ")||l))return;const t=g[l].filter(ih);if(!t.length)return;const r=g[l].filter(m=>!ih(m));tops.push([l,t]);if(r.length)g[l]=r;else delete g[l]});
 tops.sort((x,y)=>(y[0].split(" · ")[0]==HC)-(x[0].split(" · ")[0]==HC)||cmpA(rk(x[0]),rk(y[0])))}
 const tp=l=>{const r=rk(l);return r[0]<=1||(r[0]==2&&r[1]==0)?1:0},od=l=>{const i=LO.indexOf(l);return i<0?1e9:i},ks=Object.keys(g).sort((x,y)=>tp(y)-tp(x)||od(x)-od(y)||cmpA(rk(x),rk(y))),oi=ks.findIndex(l=>rk(l)[0]==3&&!LO.includes(l));KSC=ks;
 const lob=ks.length>1?`<div class="row" style="margin:6px 0"><button class="tab${LOE?" on":""}" data-loe="1">⇅ ${LOE?"Klaar":"Competities ordenen"}</button>${LOE&&LO.length?'<button class="tab" data-lor="1">Standaardvolgorde</button>':""}</div>`:"";
