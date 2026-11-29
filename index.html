@@ -1151,6 +1151,7 @@ const sep=()=>{got("lu","/fixtures/lineups?fixture="+m.id,c).then(lu=>{m.lu=lu;e
 got("ev","/fixtures/events?fixture="+m.id,c).then(ev=>{m.ev=ev;evFix(m);up()});
 got("pl","/fixtures/players?fixture="+m.id,p=>c(p).then(mapPl),r=>r.some(a=>a.length)).then(r=>{m.pl=r;up()});
 got("sx","/fixtures/statistics?fixture="+m.id,c).then(sx=>{setSx(sx);up()})};
+got("ev","/fixtures/events?fixture="+m.id,c).then(ev=>{if(ev&&ev.length&&!(m.ev&&m.ev.length)){m.ev=ev;evFix(m);up()}}).catch(()=>{});
 const lk="mdl:"+m.id;
 if(!fin){const o=SAG(lk);if(o&&o.v&&(o.v.lu||[]).length&&Date.now()-o.t<18e5)try{setAll(o.v.lu||[],o.v.ev||[],o.v.pl||[[],[]],o.v.sx||[])}catch(e){}}
 {const cv={};let miss=false;["lu","ev","pl","sx"].forEach(k=>{const v=fin?SAG("md:"+m.id+":"+k):null;if(v&&v.v!=null)cv[k]=v.v;else miss=true});
