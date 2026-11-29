@@ -826,7 +826,7 @@ function pushCard(){let b="";if(!pushOK()){b=isIOS()&&!isStand()?'<p class="mut"
 else if(Notification.permission=="denied")b='<p class="mut" style="margin:6px 0 0">Meldingen zijn geblokkeerd. Zet ze aan via Instellingen → Meldingen → ScoreAtlas.</p>';
 else if(PUSHON&&Notification.permission=="granted")b='<div class="row" style="margin-top:8px;flex-wrap:wrap"><span class="tab on">🔔 Meldingen staan aan</span><button class="tab" data-ptest="1">Testmelding</button><button class="tab" data-poff="1">Uitzetten</button></div>';
 else b='<div class="row" style="margin-top:8px"><button class="tab on" data-pon="1">🔔 Meldingen aanzetten</button></div>';
-const dg="";return`<div class="c" style="margin:12px 4px 4px;padding:12px 14px"><b>Doelpuntmeldingen</b><p class="mut" style="margin:4px 0 0">Krijg een melding bij elk doelpunt van je ⭐-wedstrijden en -teams, ook als de app dicht is.</p>${b}${dg}</div>`}
+const dg=PST2?`<p class="mut" style="margin:8px 0 0;font-size:12px;word-break:break-word">${esc(PST2)}</p>`:"";return`<div class="c" style="margin:12px 4px 4px;padding:12px 14px"><b>Doelpuntmeldingen</b><p class="mut" style="margin:4px 0 0">Krijg een melding bij elk doelpunt van je ⭐-wedstrijden en -teams, ook als de app dicht is.</p>${b}${dg}</div>`}
 document.addEventListener("click",async e=>{const g=x=>e.target.closest&&e.target.closest(x);if(g("[data-pon]")){pushOn();return}if(g("[data-poff]")){pushOff();return}if(g("[data-ptest]")){try{await pushTest(await pushSub());toast("Testmelding verstuurd")}catch(x){pst("Fout: "+(x&&x.message||x));toast("Meldingen aanzetten is mislukt");if(view=="fav")favView()}}});
 setTimeout(()=>{if(PUSHON)pushSync()},6000);
 function favSave(){try{localStorage.setItem("lsfp",JSON.stringify(FP))}catch(e){}}
