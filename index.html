@@ -808,7 +808,7 @@ el.dataset.id=m.id;el.innerHTML=base;el.hidden=false;clearTimeout(GBT);GBT=setTi
 try{if(!PUSHON&&document.hidden&&"Notification"in window&&Notification.permission=="granted")new Notification("⚽ "+m.h+" "+m.s[0]+"–"+m.s[1]+" "+m.a)}catch(e){}
 api("/fixtures/events?fixture="+m.id).then(ev=>{const g=ev.filter(e=>e.type=="Goal"&&!/missed|shootout/i.test((e.detail||"")+(e.comments||""))).pop();if(g&&el.dataset.id==m.id&&!el.hidden)el.innerHTML=base+`<div class="s">${esc((g.player||{}).name||"")} ${evMin(g)}${/own/i.test(g.detail||"")?" (OG)":""}${g.assist&&g.assist.name?" · assist "+esc(g.assist.name):""}</div>`}).catch(()=>{})}
 let FP={};try{FP=JSON.parse(localStorage.getItem("lsfp")||"{}")}catch(e){}
-const VAPID="BFGfH113pvPNDiY931ecVEfe8j6DzOVbdO5lAvd2ED2iNx1UrKZSgJ_uhlUoIi7g64WGdw9Z6xhpghVq4mJsxEU";let PUSHON=false;try{PUSHON=localStorage.getItem("lspush")=="1"}catch(e){}
+const VAPID="BAdL-eeKQzGSD6ms-sQY_ECH0ascPSV8KmwZAThQmsjMywGclj-D-jGR6YjnPA0NS4XA9dKJPUdnd48UlNQkPIA";let PUSHON=false;try{PUSHON=localStorage.getItem("lspush")=="1"}catch(e){}
 const pushOK=()=>"serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window;
 const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform=="MacIntel"&&navigator.maxTouchPoints>1);
 const isStand=()=>window.navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
