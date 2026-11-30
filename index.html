@@ -954,7 +954,7 @@ const pxBase=()=>(typeof PROXY=="string"&&PROXY)||"https://api.scoreatlas.org";
 let SWR=null,PST2="";const pst=t=>{PST2=t;try{localStorage.setItem("lspst",t)}catch(e){}};try{PST2=localStorage.getItem("lspst")||""}catch(e){}
 const swReg=()=>SWR||(SWR=navigator.serviceWorker.register("/sw.js").then(()=>navigator.serviceWorker.ready).catch(e=>{SWR=null;throw new Error("sw.js niet gevonden ("+(e&&e.message||e)+")")}));
 const u8k=k=>{const s=atob(k.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((k.length+3)%4));return Uint8Array.from(s,c=>c.charCodeAt(0))};
-async function pushPost(path,sub){let r;try{r=await fetch(pxBase()+"/push/"+path,{method:"POST",body:JSON.stringify({sub:sub.toJSON?sub.toJSON():sub,t:[...FT].slice(0,60),f:[...F].slice(-150),l:LANG})})}catch(e){throw new Error("server niet bereikbaar")}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error("server "+r.status+(j&&j.error?" "+j.error:""));return j}
+async function pushPost(path,sub){let r;try{r=await fetch(pxBase()+"/push/"+path,{method:"POST",body:JSON.stringify({sub:sub.toJSON?sub.toJSON():sub,t:[...FT].slice(0,60),f:[...F].slice(-150),l:LANG,n:(typeof npOut=="function"?npOut():{})})})}catch(e){throw new Error("server niet bereikbaar")}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error("server "+r.status+(j&&j.error?" "+j.error:""));return j}
 async function pushSub(){const reg=await swReg();let sub=await reg.pushManager.getSubscription();try{if(sub&&sub.options&&sub.options.applicationServerKey){const k=new Uint8Array(sub.options.applicationServerKey),w=u8k(VAPID);if(k.length!=w.length||k.some((b,i)=>b!=w[i])){await sub.unsubscribe();sub=null}}}catch(e){}if(!sub){try{sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8k(VAPID)})}catch(e){throw new Error("aanmelden bij Apple mislukt ("+(e&&e.message||e)+")")}}return sub}
 let PST=null;function pushSync(){if(!PUSHON||!pushOK()||Notification.permission!="granted")return;clearTimeout(PST);PST=setTimeout(async()=>{try{await pushPost("sub",await pushSub())}catch(e){}},1200)}
 async function pushOn(){if(!pushOK())return false;try{const p=Notification.permission=="granted"?"granted":await Notification.requestPermission();if(p!="granted"){pst("Toestemming: "+p);if(view=="fav")favView();return false}const sub=await pushSub();PUSHON=true;try{localStorage.setItem("lspush","1")}catch(e){}await pushPost("sub",sub);await pushTest(sub);toast("🔔 Meldingen staan aan");if(view=="fav")favView();return true}catch(e){pst("Fout: "+(e&&e.message||e));toast("Meldingen aanzetten is mislukt: "+(e&&e.message||e));if(view=="fav")favView();return false}}
@@ -1403,7 +1403,7 @@ function asideR(){const L=M.filter(m=>m.st=="live").slice(0,8);return`<div class
 async function setDay(n){day=n;if(API.on){try{await loadAll()}catch(e){}}render()}
 let PILL="";function updPill(f){try{const n=M.filter(m=>m.st=="live").length,p=$("lp");if(!p)return;const k=n+"|"+(onlyLive?1:0);if(!f&&k==PILL&&p.firstChild)return;PILL=k;p.className="lpill"+(onlyLive?" on":"");p.innerHTML=`<span class="dot"></span>${n} Live`}catch(e){}}setInterval(updPill,1500);
 function render(){
-$("ft").textContent=(API.on?"Live data via API-Football.":"DEMO: voorbeelddata en gesimuleerde updates, geen echte uitslagen.")+" · v119";
+$("ft").textContent=(API.on?"Live data via API-Football.":"DEMO: voorbeelddata en gesimuleerde updates, geen echte uitslagen.")+" · v120";
 {const WH='<svg viewBox="0 0 24 24" width="25" height="25" fill="currentColor" aria-hidden="true"><path d="M2 8.5A1.5 1.5 0 0 1 3.5 7H12c1 0 1.9.4 2.6 1A6.5 6.5 0 1 1 9.5 20.4 6.5 6.5 0 0 1 8 8.8V8.5H3.5V10H2z" opacity=".0"/><path d="M3 8h10.2a7 7 0 1 1-6.9 8.2L7 16V10H3z"/><circle cx="14.5" cy="15" r="2.6" fill="var(--wh,#16a24a)"/><circle cx="19" cy="6.5" r="1.6"/></svg>';$("nav").innerHTML="";
 $("nmore").innerHTML="";$("nmore").hidden=true}
 $("sub").innerHTML=view=="wed"&&SPORTS_ON?["Voetbal","Basketbal","Tennis","Volleybal","Overige sporten"].map(k=>`<button class="tab ${sport==k?"on":""}" data-s="${k}">${k}</button>`).join(""):"";
@@ -1582,7 +1582,7 @@ else if(tt=="stat"&&m.api){const x=m.sx;b=x?sxHTML(m,x):m.st=="ns"?'<div class="
 else if(tt=="stat"){const q=(s,lo,sp)=>Math.round((lo+r(k+s)*sp)*f),p=Math.round(42+r(k+"p")*16);
 b=(live?"":'<div class="mut">Seizoensgemiddelden</div>')+bar("Balbezit %",p,100-p)+bar("Schoten",q("s1",7,8),q("s2",6,8))+bar("Schoten op doel",q("t1",2,4),q("t2",2,4))+bar("Hoekschoppen",q("c1",3,5),q("c2",3,5))+bar("Gele kaarten",q("y1",0,3),q("y2",0,3))+bar("Overtredingen",q("f1",7,6),q("f2",7,6))}
 else b=m.api?(m.tb&&m.tb.length?lsBtn(m.lid)+standT(lsAdj(m.tb,m.lid),[m.h,m.a],m.ll,(m.lg||"").split(" · ").pop(),m.lid):'<div class="empty">Stand niet beschikbaar of wordt geladen…</div>'):LG[m.lg]?stand(m.lg,[m.h,m.a]):'<div class="empty">Stand is alleen beschikbaar met een API-koppeling.</div>';
-$("ov").hidden=false;$("sh").innerHTML=`<div class="hero"><div class="hb"><span class="hl">${m.ll?`<img src="${esc(m.ll)}" alt="">`:""}<nt-x>${lgD(m.lg)}</nt-x></span><span class="hacts"><button class="ib" data-xpost="1" aria-label="Deel op X" title="Deel op X" style="font-weight:800">𝕏</button><button class="ib" data-share="1" aria-label="Delen" title="Delen">⤴</button><button class="ib" data-x="1" aria-label="Sluiten">✕</button></span></div>
+$("ov").hidden=false;$("sh").innerHTML=`<div class="hero"><div class="hb"><span class="hl">${m.ll?`<img src="${esc(m.ll)}" alt="">`:""}<nt-x>${lgD(m.lg)}</nt-x></span><span class="hacts">${typeof hNb=="function"?hNb(m):""}<button class="ib" data-xpost="1" aria-label="Deel op X" title="Deel op X" style="font-weight:800">𝕏</button><button class="ib" data-share="1" aria-label="Delen" title="Delen">⤴</button><button class="ib" data-x="1" aria-label="Sluiten">✕</button></span></div>
 <div class="hm"><div class="ht"${tda(m,m.h)}>${crest(m.hl,m.h)}<b>${m.h}</b>${hfm(m,m.h)}${tcn(m,m.h)}</div><div class="hs">${gfx(m)}<div class="big">${m.st=="ns"?"–":m.s[0]+" – "+m.s[1]}</div><div class="stt${live?" lv":""}">${live?"● "+mLab(m):m.st=="ft"?"Einde":m.t}</div>${cdHTML(m)}</div><div class="ht"${tda(m,m.a)}>${crest(m.al,m.a)}<b>${m.a}</b>${hfm(m,m.a)}${tcn(m,m.a)}</div></div>
 </div>
 <div class="tbs">${(m.st=="live"?[["ev","Verloop"],["spel","Spelers"],["opst","Opstelling"],["stat","Statistieken"],["toto","Voorbeschouwing"],["stand","Stand"],["chat","💬 Forum"]]:[["ev","Verloop"],["spel","Spelers"],["opst","Opstelling"],["toto","Voorbeschouwing"],["stat","Statistieken"],["stand","Stand"],["chat","💬 Forum"]]).map(([a,l])=>`<button class="tt2 ${tt==a?"on":""}" data-tt="${a}">${l}</button>`).join("")}</div><div class="bd3">${b}</div>`;if(tt=="chat")bindChat(m);if(tt=="ai")aiDraw()}
@@ -1718,5 +1718,44 @@ try{await post(o)}catch(err){let q=[];try{q=JSON.parse(G("lsfbq")||"[]")}catch(e
 function link(){const f=document.querySelector("footer");if(f&&!document.getElementById("fbl")){const a=document.createElement("button");a.id="fbl";a.type="button";a.textContent=L().ln;f.appendChild(a)}}
 window.addEventListener("load",()=>{link();setTimeout(flush,8000);if(/[?&]feedback=1/.test(location.search))sheet();else setTimeout(showW,25000)});
 })();
+</script>
+
+<style>
+#nbs{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}#nbs[hidden]{display:none}
+#nbs .c{background:#fff;color:#123;width:100%;max-width:460px;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:88vh;overflow:auto}
+#nbs h3{margin:0 0 2px;font-size:18px}#nbs .sub{margin:0 0 10px;color:#5b6b63;font-size:14px}
+#nbs label{display:flex;align-items:center;justify-content:space-between;padding:12px 4px;border-bottom:1px solid #edf2ef;font-size:16px;cursor:pointer}
+#nbs label.all{font-weight:800;border-bottom:2px solid #dfe9e3}
+#nbs input{appearance:none;-webkit-appearance:none;width:50px;height:30px;border-radius:15px;background:#cfd8d3;position:relative;transition:.2s;flex:none;margin:0;cursor:pointer}
+#nbs input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:.2s}
+#nbs input:checked{background:#1a8f4c}#nbs input:checked::after{left:23px}
+#nbs .w{background:#fff6d6;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px}
+#nbs button{border:0;border-radius:20px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer;background:#1a8f4c;color:#fff}
+#nbs .r{display:flex;justify-content:flex-end;margin-top:12px}
+</style>
+<div id="nbs" hidden><div class="c" role="dialog" aria-modal="true"></div></div>
+<script>
+/* v119: meldingen per wedstrijd kiezen (zoals Mackolik). Bits: 1 start · 2 rust · 4 einde · 8 goal · 16 penalty · 32 rode kaart */
+let NP={};try{NP=JSON.parse(localStorage.getItem("lsnp")||"{}")||{}}catch(e){NP={}}
+function npGet(id){const v=NP[id];return v==null?63:v}
+function npOut(){const o={};try{Object.keys(FM).forEach(k=>{if(+k)o[k]=npGet(k)})}catch(e){}return o}
+function npSave(){try{Object.keys(NP).forEach(k=>{if(!FM[k])delete NP[k]});localStorage.setItem("lsnp",JSON.stringify(NP))}catch(e){}}
+const NBT={tr:{t:"Bildirimleri düzenle",all:"Tüm bildirimler",o:[[1,"Maç başladı"],[2,"İlk yarı"],[4,"Maç sonucu"],[8,"Gol"],[16,"Penaltılar"],[32,"Kırmızı kart"]],ok:"Tamam",add:"⭐ Maç eklendi",rm:"Maç kaldırıldı",off:"Bildirimler bu cihazda kapalı.",on:"🔔 Bildirimleri aç"},
+nl:{t:"Meldingen instellen",all:"Alle meldingen",o:[[1,"Aftrap"],[2,"Rust"],[4,"Eindstand"],[8,"Doelpunt"],[16,"Penalty's"],[32,"Rode kaart"]],ok:"Klaar",add:"⭐ Wedstrijd toegevoegd",rm:"Wedstrijd verwijderd",off:"Meldingen staan uit op dit apparaat.",on:"🔔 Meldingen aanzetten"},
+en:{t:"Edit notifications",all:"All notifications",o:[[1,"Kick-off"],[2,"Half-time"],[4,"Full-time"],[8,"Goal"],[16,"Penalties"],[32,"Red card"]],ok:"Done",add:"⭐ Match added",rm:"Match removed",off:"Notifications are off on this device.",on:"🔔 Turn on notifications"}};
+const nbL=()=>NBT[typeof LANG=="string"?LANG:"en"]||NBT.en;
+function hNb(m){const on=!!FM[m.id];return `<button class="ib" data-hfm="${m.id}" aria-label="Favori" title="Favori">${on?"★":"☆"}</button>`+(on?`<button class="ib" data-nb="${m.id}" aria-label="🔔" title="🔔">${npGet(m.id)?"🔔":"🔕"}</button>`:"")}
+function hNbUpd(id){const b=document.querySelector('#sh [data-hfm="'+id+'"]');if(!b)return;const m={id:+id};b.insertAdjacentHTML("beforebegin",hNb(m));const n=b.nextElementSibling;b.remove();if(n&&n.dataset&&n.dataset.nb)n.remove()}
+function pushReady(){try{return typeof PUSHON!="undefined"&&PUSHON&&Notification.permission=="granted"}catch(e){return false}}
+function nbOpen(id){const t=nbL(),v=npGet(id),c=document.querySelector("#nbs .c");let m=null;try{m=M.find(z=>z.id==id)}catch(e){}const nm=m?m.h+" – "+m.a:(FM[id]?FM[id].h+" – "+FM[id].a:"");
+c.innerHTML=`<h3>${t.t}</h3><p class="sub">${nm.replace(/</g,"&lt;")}</p>${pushReady()?"":`<div class="w">${t.off} <button type="button" data-nbon="1" style="margin-top:8px">${t.on}</button></div>`}<label class="all">${t.all}<input type="checkbox" data-nba="${id}" ${v==63?"checked":""}></label>`+t.o.map(([b,l])=>`<label>${l}<input type="checkbox" data-nbb="${b}" data-nbi="${id}" ${v&b?"checked":""}></label>`).join("")+`<div class="r"><button type="button" data-nbx="1">${t.ok}</button></div>`;
+document.getElementById("nbs").hidden=false}
+function nbSet(id,v){NP[id]=v;npSave();try{pushSync()}catch(e){}const c=document.querySelector("#nbs .c");if(c){c.querySelectorAll("[data-nbb]").forEach(z=>z.checked=!!(v&+z.dataset.nbb));const a=c.querySelector("[data-nba]");if(a)a.checked=v==63}const bb=document.querySelector('#sh [data-nb="'+id+'"]');if(bb)bb.textContent=v?"🔔":"🔕"}
+document.addEventListener("change",e=>{const x=e.target;if(x.dataset.nba){nbSet(x.dataset.nba,x.checked?63:0)}else if(x.dataset.nbb){const id=x.dataset.nbi,b=+x.dataset.nbb;nbSet(id,x.checked?npGet(id)|b:npGet(id)&~b)}});
+document.addEventListener("click",async e=>{const g=s=>e.target.closest(s);let x;
+if(x=g("[data-hfm]")){const id=+x.dataset.hfm,was=!!FM[id];togFM(id);if(!!FM[id]!==was){if(FM[id]){delete NP[id];npSave();try{toast(nbL().add)}catch(_){}}else{npSave();try{toast(nbL().rm)}catch(_){}}}hNbUpd(id);return}
+if(x=g("[data-nb]")){nbOpen(+x.dataset.nb);return}
+if(g("[data-nbx]")||e.target.id=="nbs"){document.getElementById("nbs").hidden=true;return}
+if(g("[data-nbon]")){try{const ok=await pushOn();if(ok){pushSync();const w=document.querySelector("#nbs .w");if(w)w.remove()}}catch(_){}return}});
 </script>
 </body></html>
