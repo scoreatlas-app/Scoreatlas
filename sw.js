@@ -9,7 +9,7 @@ self.addEventListener("push", e => {
     body: d.body || "",
     tag: d.tag || undefined,
     renotify: !!d.tag,
-    icon: "/icon-192.png",
+    icon: d.icon || "/icon-192.png",
     badge: "/badge-96.png",
     data: { url: d.url || "/" }
   }));
