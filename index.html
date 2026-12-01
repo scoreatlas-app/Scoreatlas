@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl" translate="no" data-theme="light"><head><meta name="sa-build" content="2026-12-01-12"><meta name="sa-version" content="v115"><meta charset="utf-8"><script>try{if(location.protocol=="http:"&&/(^|\.)scoreatlas\.org$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)}catch(e){}</script>
+<html lang="nl" translate="no" data-theme="light"><head><meta name="sa-build" content="2026-12-01-13"><meta name="sa-version" content="v115"><meta charset="utf-8"><script>try{if(location.protocol=="http:"&&/(^|\.)scoreatlas\.org$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)}catch(e){}</script>
 <link rel="preconnect" href="https://api.scoreatlas.org" crossorigin><script>try{window.__fx0=fetch("https://api.scoreatlas.org/fixtures?date="+new Date().toLocaleDateString("sv-SE")).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}catch(e){}</script><link rel="preconnect" href="https://media.api-sports.io" crossorigin><link rel="dns-prefetch" href="https://en.wikipedia.org"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ScoreAtlas · Live Football Scores</title>
 <meta name="description" content="Live scores, goals, line-ups and standings from every league. Free, in 14 languages.">
@@ -1414,7 +1414,7 @@ function asideR(){const L=M.filter(m=>m.st=="live").slice(0,8);return`<div class
 async function setDay(n){day=n;if(API.on){try{await loadAll()}catch(e){}}render()}
 let PILL="";function updPill(f){try{const n=M.filter(m=>m.st=="live").length,p=$("lp");if(!p)return;const k=n+"|"+(onlyLive?1:0);if(!f&&k==PILL&&p.firstChild)return;PILL=k;p.className="lpill"+(onlyLive?" on":"");p.innerHTML=`<span class="dot"></span>${n} Live`}catch(e){}}setInterval(updPill,1500);
 function render(){
-$("ft").textContent=(API.on?"Live data via API-Football.":"DEMO: voorbeelddata en gesimuleerde updates, geen echte uitslagen.")+" · v136";
+$("ft").textContent=(API.on?"Live data via API-Football.":"DEMO: voorbeelddata en gesimuleerde updates, geen echte uitslagen.")+" · v137";
 {const WH='<svg viewBox="0 0 24 24" width="25" height="25" fill="currentColor" aria-hidden="true"><path d="M2 8.5A1.5 1.5 0 0 1 3.5 7H12c1 0 1.9.4 2.6 1A6.5 6.5 0 1 1 9.5 20.4 6.5 6.5 0 0 1 8 8.8V8.5H3.5V10H2z" opacity=".0"/><path d="M3 8h10.2a7 7 0 1 1-6.9 8.2L7 16V10H3z"/><circle cx="14.5" cy="15" r="2.6" fill="var(--wh,#16a24a)"/><circle cx="19" cy="6.5" r="1.6"/></svg>';$("nav").innerHTML="";
 $("nmore").innerHTML="";$("nmore").hidden=true}
 $("sub").innerHTML=view=="wed"&&SPORTS_ON?["Voetbal","Basketbal","Tennis","Volleybal","Overige sporten"].map(k=>`<button class="tab ${sport==k?"on":""}" data-s="${k}">${k}</button>`).join(""):"";
@@ -1441,7 +1441,7 @@ const ks=Object.keys(g).sort((a,b)=>SPR(a)-SPR(b)||a.localeCompare(b));
 return(ks.map(l=>lcard(l,g[l],rowS)).join("")||`<div class="empty">${onlyLive?"Geen live wedstrijden.":"Geen wedstrijden op deze dag."}</div>`)+(sp=="Tennis"&&API.on?'<p class="mut" style="text-align:center">Tennis: voorbeelddata. Voor echte tennisdata is een andere databron nodig.</p>':"")}
 const RF={};try{Object.assign(RF,JSON.parse(localStorage.getItem("lsref")||"{}"))}catch(e){}
 const RFD=[["Premier League",39],["La Liga",140],["Serie A",135],["Bundesliga",78],["Ligue 1",61],["Eredivisie",88],["Süper Lig",203],["Primeira Liga",94],["Pro League",144],["UEFA Champions League",2],["UEFA Europa League",3]];
-const TRU=LANG=="tr"||/Istanbul/.test((()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){return""}})());let rfCty=TRU?"Turkey":"",rfAuto=0,rfSelV=(TRU?"203|":"39|")+sea(),rfSort="m",rfQ="",rfMsg="";
+const TRU=LANG=="tr"||/Istanbul/.test((()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){return""}})());let rfCty=TRU?"Turkey":"",rfCtyU=null,rfAuto=0,rfSelV=(TRU?"203|":"39|")+sea(),rfSort="m",rfQ="",rfMsg="";
 const RFK=[["m","Gespeeld"],["y","Geel/wedstr."],["r","Rood/wedstr."],["f","Fouten/wedstr."],["p","Penalty's/wedstr."],["g","Doelp./wedstr."]];
 const nrm=x=>String(x).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 function rfAgg(q){const A={},nq=q?nrm(q):"";Object.values(RF).forEach(v=>Object.entries(v.rows||{}).forEach(([n,o])=>{const[nm,c]=n.split(", "),key=nrm(nm);if(nq&&!key.includes(nq))return;const z=A[key]=A[key]||{n:nm,c:c||"",lgs:[],m:0,y:0,r:0,f:0,fc:0,p:0,g:0,fi:"9999",la:"0"};z.m+=o.m;z.y+=o.y;z.r+=o.r;z.f+=o.f||0;z.fc+=o.fc||0;z.p+=o.p||0;z.g+=o.g||0;if(o.fi<z.fi)z.fi=o.fi;if(o.la>z.la)z.la=o.la;if(!z.lgs.includes(v.n))z.lgs.push(v.n)}));return Object.values(A).map(z=>({n:z.n,c:z.c,lg:z.lgs.slice(0,2).join(", "),m:z.m,y:+(z.y/z.m).toFixed(2),r:+(z.r/z.m).toFixed(2),f:z.fc?+(z.f/z.fc).toFixed(1):0,p:+(z.p/z.m).toFixed(2),g:+(z.g/z.m).toFixed(1),fi:z.fi,la:z.la}))}
@@ -1449,9 +1449,12 @@ const rfStat=nm=>{const k=nrm(String(nm||"").split(",")[0]).trim();if(!k)return 
 function rfRows(){const rows=[];
 if(!API.on)["C. Brandt","M. Haas","T. Kovač","A. Moreau","S. Reyes","J. Okafor","L. Costa","N. Vidal"].forEach((n,i)=>{if(rfQ&&!nrm(n).includes(nrm(rfQ)))return;rows.push({n,c:"Demo",lg:"",m:8+Math.floor(r(n+"m")*8),y:+(3+r(n+"y")*2.5).toFixed(2),r:+(r(n+"r")*.3).toFixed(2),f:+(20+r(n+"f")*8).toFixed(1),p:+(.1+r(n+"p")*.4).toFixed(2),g:+(2+r(n+"g")*1.5).toFixed(1),fi:"2026-08-"+(10+i),la:"2026-11-"+(10+i)})});
 else rfAgg(rfQ).forEach(x=>rows.push(x));
-const tk=x=>rfCty&&/^(turkey|t[uü]rkiye)$/i.test(x.c||"")?1:0;return rows.sort((a,b)=>tk(b)-tk(a)||b[rfSort]-a[rfSort]).slice(0,rfQ?400:150)}
+const C=rfC(),tk=x=>C&&(String(x.c||"").toLowerCase()==C.toLowerCase()||C=="Turkey"&&/^t[uü]rkiye$/i.test(x.c||"")||!x.c&&String(x.lg||"").toLowerCase().includes(C.toLowerCase()+" ·"))?1:0;let R=rows;if(C&&!rfQ){const F=rows.filter(tk);if(F.length)R=F}return R.sort((a,b)=>tk(b)-tk(a)||b[rfSort]-a[rfSort]).slice(0,rfQ?400:150)}
+const RFC={tr:"Turkey",en:"England",us:"USA",es:"Spain",de:"Germany",fr:"France",it:"Italy",pt:"Portugal",br:"Brazil",nl:"Netherlands"};
+function rfHome(){return TRU&&LANG=="tr"?"Turkey":RFC[LANG]||""}
+function rfC(){return rfCtyU!=null?rfCtyU:rfHome()}
 function refTable(){const e=$("rt");if(!e)return;const R0=rfRows(),cur=RFK.find(k=>k[0]==rfSort)||RFK[0];
-const chips=((TRU||LANG=="tr")?`<div class="rfc"><button class="rs${rfCty?" on":""}" data-rc="1">🇹🇷 Türkiye</button><button class="rs${rfCty?"":" on"}" data-rc="0">Alle landen</button></div>`:"")+`<div class="rfc">${RFK.map(([k,l])=>`<button class="rs${rfSort==k?" on":""}" data-rs="${k}">${l}</button>`).join("")}</div>`;
+const HC=rfHome(),CC=rfC();const chips=(HC?`<div class="rfc"><button class="rs${CC?" on":""}" data-rc="1">${flag(HC)}${esc((()=>{try{return cN(HC)}catch(e){return HC}})())}</button><button class="rs${CC?"":" on"}" data-rc="0">Alle landen</button></div>`:"")+`<div class="rfc">${RFK.map(([k,l])=>`<button class="rs${rfSort==k?" on":""}" data-rs="${k}">${l}</button>`).join("")}</div>`;
 e.innerHTML=chips+(R0.length?`<div class="rfl">${R0.map((x,i)=>`<div class="rfr"><span class="rfk">${i+1}</span><div class="rfb"><b class="rfn1">${flag(x.c)}${esc(x.n)}</b><span class="rfs1">${esc([...new Set(String(x.lg||"").split(", ").map(t=>t.includes(" · ")?t.split(" · ").slice(1).join(" · "):t).filter(Boolean))].join(", ")||x.c||"")}</span><div class="rfx"><span><b>${x.y}</b> geel</span><span><b>${x.r}</b> rood</span><span><b>${x.f||"–"}</b> fouten</span><span><b>${x.p}</b> penalty's</span><span><b>${x.g}</b> doelp.</span></div></div><div class="rfv"><b>${x[rfSort]}</b><small>${cur[1]}</small></div></div>`).join("")}</div>`:`<div class="empty">${API.on?"Geen scheidsrechters gevonden. Kies een competitie en tik op Competitie laden, of probeer later opnieuw.":"Niets gevonden."}</div>`)}
 let RFS=0;async function rfServer(){if(RFS||!API.on||API.key!="proxy")return;RFS=1;try{const x=await fetch(API.base+"/refs");if(!x.ok)throw 0;const a=await x.json();(Array.isArray(a)?a:[]).forEach(v=>{const k=v.id+"|"+v.s;if(!RF[k]&&v.rows)RF[k]={n:v.n,s:v.s,rows:v.rows,srv:1}});if(view=="ref"&&$("rt"))refTable()}catch(e){RFS=0}}
 function refDraw(){if(view!="ref")return;rfServer();const L=RFD.map(([n,id])=>[id,n,sea()]);if(API.on&&CATA)CATA.forEach(([c,a])=>a.forEach(x=>L.push([x.id,c+" · "+x.n,x.s])));
@@ -1634,7 +1637,7 @@ if(x=g("[data-fpr]")){delete FP[x.dataset.fpr];favSave();favView();return}
 if(x=g("[data-fv]")){folT(x.dataset.fv);favView();return}
 if(x=g("[data-pid]")){openPlayerX({id:+x.dataset.pid,name:x.dataset.pn});return}
 if(x=g("[data-rs]")){rfSort=x.dataset.rs;refTable();return}
-if(x=g("[data-rc]")){rfCty=x.dataset.rc=="1"?"Turkey":"";refTable();return}
+if(x=g("[data-rc]")){rfCtyU=x.dataset.rc=="1"?rfHome():"";rfCty=rfCtyU;refTable();return}
 if(x=g("[data-sxr]")){const m1=M.find(z=>z.id==open);if(m1)sxEnsure(m1,1);return}if(x=g("[data-loe]")){LOE=!LOE;render();return}if(x=g("[data-lor]")){LO=[];loSave();render();return}if(x=g("[data-lom]")){const[i,d]=x.dataset.lom.split("§").map(Number),j=i+d,a=KSC.slice();if(j>=0&&j<a.length){[a[i],a[j]]=[a[j],a[i]];LO=a.concat(LO.filter(l=>!a.includes(l)));loSave();render()}return}
 if(x=g("[data-rl]")){loadRefs();return}if(x=g("[data-rfn]")){const n=x.dataset.rfn,cx=document.querySelector("#sh [data-x]");BK=null;if(cx)cx.click();rfQ=n;const nv=document.querySelector("#nav [data-v=ref]");if(nv)nv.click();return}
 if(x=g("[data-lgv]")){const[t,i,y,n]=x.dataset.lgv.split("§");t=="r"?refView(i,y,n):t=="p"?fixView(i,y,n):t=="t"?teamsView(i,y,n):"gac".includes(t)?topView(t,i,y,n):t=="s"?openLgS(i,y,n):openLg(i,y,n);return}
