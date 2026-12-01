@@ -782,7 +782,7 @@ function setClub(k){CLB=CLUBS.some(c=>c[0]==k)?k:"";try{localStorage.setItem("sa
 setClub(CLB);
 document.addEventListener("change",e=>{const t=e.target;if(t&&t.id=="clbs"){setClub(t.value);drDraw()}});
 function kpPre(){try{if(!API.on||KP.busy||KP.rows)return;const d=KP.id||KPD(),c=SAGx("kp3:"+d);if(c&&c.v&&c.v.length&&Date.now()-c.t<216e5)return;KP.id=d;keepLoad()}catch(e){}}
-function drDraw(){setTimeout(kpPre,30);const it=[["wed","⚽","Wedstrijden"],["comp","🏆","Competities"],["fav","⭐","Favorieten"],["-"],["srch:t","🏟️","Teams"],["srch:p","👟","Spelers"],["keep","🧤","Keepers"],["srch:c","📋","Trainers"],["ref",WSVG,"Scheidsrechters"]];
+function drDraw(){setTimeout(kpPre,30);const it=[["wed","⚽","Wedstrijden"],["comp","🏆","Competities"],["fav","⭐","Favorieten"],["news","📰",typeof nwL=="function"?nwL().m:"Nieuws"],["-"],["srch:t","🏟️","Teams"],["srch:p","👟","Spelers"],["keep","🧤","Keepers"],["srch:c","📋","Trainers"],["ref",WSVG,"Scheidsrechters"]];
 $("dr").innerHTML=`<div class="drb" data-drx="1"></div><nav class="drp" aria-label="Menu"><div class="drh"><b>Menu</b><button class="drc" data-drx="1" aria-label="Sluiten">✕</button></div>${it.map(([k,i,l])=>k=="-"?`<hr class="drl">`:`<button class="dri${(k=="srch:"+SMD&&view=="srch")||k==view?" on":""}" data-dv="${k}"><span class="dic">${i}</span><span>${l}</span></button>`).join("")}<button class="dri" data-theme-toggle="1" data-drx2="1"><span class="dic">🌙</span><span>Donkere modus</span></button><div class="drs"><b>Clubkleuren</b><p class="mut">Kies de kleuren van je club voor de bovenbalk.</p>${(()=>{const c=CLUBS.find(x=>x[0]==CLB)||CLUBS[0];return`<div class="clsel"><i style="background:linear-gradient(135deg,${c[2]} 50%,${c[3]} 50%)"></i><select id="clbs" aria-label="Club">${CLUBS.map(([k,n])=>`<option value="${k}"${CLB==k?" selected":""}>${n}</option>`).join("")}</select></div>`})()}</div></nav>`}
 const KP={id:0,rows:null,busy:0,prog:"",sort:"sp",err:"",s:0};
 const KPL=[["Süper Lig",203],["1. Lig",204],["Premier League",39],["Championship",40],["La Liga",140],["Serie A",135],["Bundesliga",78],["Ligue 1",61],["Eredivisie",88],["Eerste Divisie",89],["Primeira Liga",94],["Pro League",144],["Brasileirão",71],["Liga Profesional",128],["MLS",253],["Saudi Pro League",307],["UEFA Champions League",2],["UEFA Europa League",3]];
@@ -1403,12 +1403,12 @@ function asideR(){const L=M.filter(m=>m.st=="live").slice(0,8);return`<div class
 async function setDay(n){day=n;if(API.on){try{await loadAll()}catch(e){}}render()}
 let PILL="";function updPill(f){try{const n=M.filter(m=>m.st=="live").length,p=$("lp");if(!p)return;const k=n+"|"+(onlyLive?1:0);if(!f&&k==PILL&&p.firstChild)return;PILL=k;p.className="lpill"+(onlyLive?" on":"");p.innerHTML=`<span class="dot"></span>${n} Live`}catch(e){}}setInterval(updPill,1500);
 function render(){
-$("ft").textContent=(API.on?"Live data via API-Football.":"DEMO: voorbeelddata en gesimuleerde updates, geen echte uitslagen.")+" · v122";
+$("ft").textContent=(API.on?"Live data via API-Football.":"DEMO: voorbeelddata en gesimuleerde updates, geen echte uitslagen.")+" · v124";
 {const WH='<svg viewBox="0 0 24 24" width="25" height="25" fill="currentColor" aria-hidden="true"><path d="M2 8.5A1.5 1.5 0 0 1 3.5 7H12c1 0 1.9.4 2.6 1A6.5 6.5 0 1 1 9.5 20.4 6.5 6.5 0 0 1 8 8.8V8.5H3.5V10H2z" opacity=".0"/><path d="M3 8h10.2a7 7 0 1 1-6.9 8.2L7 16V10H3z"/><circle cx="14.5" cy="15" r="2.6" fill="var(--wh,#16a24a)"/><circle cx="19" cy="6.5" r="1.6"/></svg>';$("nav").innerHTML="";
 $("nmore").innerHTML="";$("nmore").hidden=true}
 $("sub").innerHTML=view=="wed"&&SPORTS_ON?["Voetbal","Basketbal","Tennis","Volleybal","Overige sporten"].map(k=>`<button class="tab ${sport==k?"on":""}" data-s="${k}">${k}</button>`).join(""):"";
 updPill(1);$("main").className=view=="wed"?"wide":"";$("tg").textContent=document.documentElement.dataset.theme=="dark"?"☀️":"🌙";
-if(view!="wed")$("main")._v="";if(view=="wed")main_wed();else if(view=="comp"){$("main").innerHTML='<input type="text" id="cq" placeholder="Zoek competitie of land…" style="margin:8px 0"><div id="tl"></div><div id="cl"></div>';clist("")}else if(view=="ref")refDraw();else if(view=="fav")favView();else if(view=="set")setView();else if(view=="coach")coachView();else if(view=="srch")srchView();else if(view=="keep")keepView();else if(view=="ai")aiView();
+if(view!="wed")$("main")._v="";if(view=="wed")main_wed();else if(view=="comp"){$("main").innerHTML='<input type="text" id="cq" placeholder="Zoek competitie of land…" style="margin:8px 0"><div id="tl"></div><div id="cl"></div>';clist("")}else if(view=="ref")refDraw();else if(view=="fav")favView();else if(view=="set")setView();else if(view=="coach")coachView();else if(view=="srch")srchView();else if(view=="keep")keepView();else if(view=="ai")aiView();else if(view=="news"&&typeof newsView=="function")newsView();
 if(open)rs()}
 const SD={Basketbal:[["NBA",[["Q3 04:12","Lakers","Celtics","88 - 91",1],["Einde","Warriors","Bucks","102 - 99"],["20:30","Knicks","Heat",""]]],["EuroLeague",[["Q2 03:20","Anadolu Efes","Panathinaikos","54 - 49",1],["20:45","Real Madrid","Fenerbahçe",""],["21:00","Olympiacos","Barcelona",""]]],["Turkije · BSL",[["Einde","Türk Telekom","Pınar Karşıyaka","84 - 79"],["20:00","Galatasaray","Beşiktaş",""]]]],
 Volleybal:[["Turkije · Sultanlar Ligi",[["Set 4","Eczacıbaşı","Galatasaray","2 - 1",1],["Einde","VakıfBank","Fenerbahçe","3 - 1"]]],["Turkije · Efeler Ligi",[["18:00","Ziraat Bankkart","Fenerbahçe",""],["20:00","Halkbank","Arkas",""]]],["CEV Champions League",[["20:30","Trentino","Jastrzębski",""],["Einde","Perugia","Zaksa","3 - 0"]]]],
@@ -1772,5 +1772,96 @@ if(PTAB=="u")return tabs+`<p class="mut" style="margin:2px 4px 8px">${T[2]}</p>`
 return tabs+popTeams0()}
 function popTeams0(){const H=POPH[typeof LANG=="string"?LANG:"en"]||POPH.en,cn=c=>{try{return cN(c)}catch(e){return c}};
 return `<p class="mut" style="margin:2px 4px 8px">${H[2]}</p>`+POPT.map(([k,L,dc],gi)=>`<div class="lg">${H[gi]}</div>`+L.map(([id,n,c])=>`<div class="m" style="grid-template-columns:auto 1fr auto;gap:10px" data-team="${id}"><img src="https://media.api-sports.io/football/teams/${id}.png" alt="" width="22" height="22" loading="lazy" style="object-fit:contain"><span>${n}<small class="mut" style="display:block">${cn(c||dc)}</small></span><span class="mut">›</span></div>`).join("")).join("")}
+</script>
+<style>
+.nwf{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.nwf::-webkit-scrollbar{display:none}.nwf .tab{flex:none}
+.nwd{font-weight:800;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);margin:14px 4px 8px}
+.nwa{background:var(--card,#fff);border:1px solid var(--line,#dfe9e3);border-radius:16px;padding:14px 16px;margin:0 0 12px;cursor:pointer}
+.nwa .nl{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);font-weight:700}.nwa .nl img{width:16px;height:16px;object-fit:contain}
+.nwa h3{font-size:19px;line-height:1.25;margin:6px 0 10px}
+.nwa .sc{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;background:var(--bg2,#f1f6f3);border-radius:12px;padding:10px;margin:0 0 10px}
+.nwa .sc span{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;min-width:0}.nwa .sc span:last-child{justify-content:flex-end;text-align:right}
+.nwa .sc img{width:26px;height:26px;object-fit:contain;flex:none}.nwa .sc b{font-size:24px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nwa p{margin:0 0 8px;font-size:15px;line-height:1.5}.nwa .gl{font-size:14px;color:var(--mut);line-height:1.5}
+.nwa .st{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.nwa .st i{font-style:normal;font-size:12px;font-weight:700;background:var(--bg2,#f1f6f3);border-radius:20px;padding:4px 10px}
+.nwa .go{display:inline-block;margin-top:10px;font-weight:800;color:#16a24a;font-size:14px}
+.nwp{cursor:default;border-left:5px solid #16a24a}.nwb p{margin:0 0 10px}.nwb.cut{max-height:150px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 60%,transparent)}.nwsk{height:180px;border-radius:16px;margin:0 0 12px;background:linear-gradient(90deg,var(--line,#e6eee9) 25%,var(--card,#f6faf7) 50%,var(--line,#e6eee9) 75%);background-size:200% 100%;animation:nwsh 1.2s infinite}@keyframes nwsh{to{background-position:-200% 0}}
+</style>
+<script>
+/* v123: Nieuws – automatische wedstrijdverslagen uit eigen data (geen gekopieerde artikelen) */
+const NWLG=[["sl",[203],"Süper Lig"],["pl",[39],"Premier League"],["ll",[140],"La Liga"],["sa",[135],"Serie A"],["bl",[78],"Bundesliga"],["l1",[61],"Ligue 1"],["ed",[88],"Eredivisie"],["eu",[2,3,848],"UEFA"],["tk",[206],"Türkiye Kupası"],["pt",[94],"Primeira Liga"]];
+const NWT={tr:{more:"Devamını oku ›",m:"Haberler",h:"Haberler",all:"Tümü",today:"Bugün",yest:"Dün",none:"Bu seçimde henüz biten maç yok.",go:"Maç detayları ›",err:"Haberler yüklenemedi. Biraz sonra tekrar dene.",sub:"Maç raporları ve ScoreAtlas haberleri",
+ og:"k.k.",pen:"p",goals:"Goller",red:"kırmızı kart gördü",min:"dakikada",pos:"Topa sahip olma",sh:"Şut",sot:"İsabetli şut",xg:"Beklenen gol",corn:"Korner",
+ hd:{d0:(h,a)=>`${h} ile ${a} golsüz berabere`,d:(h,a,s)=>`${h} ile ${a} yenişemedi: ${s}`,big:(w,s)=>`${w} farka koştu: ${s}`,cb:(w,s)=>`${w} geri döndü! ${s}`,late:(w,s)=>`${w} son dakikada güldü: ${s}`,ht:(p,w)=>`${p} hat-trick yaptı, ${w} kazandı`,one:(p,w)=>`${p} attı, ${w} kazandı`,away:(w,s)=>`${w} deplasmanda kazandı: ${s}`,win:(w,s)=>`${w} kazandı: ${s}`},
+ lead:(lg,rn,h,a,hs,as)=>`${lg}${rn?` ${rn}. hafta`:""} maçında ${h}, ${a} ile karşılaştı. Karşılaşma ${hs}-${as} sona erdi.`,
+ htx:(h,a,x,y)=>`İlk yarı ${h} ${x}-${y} ${a} skoruyla tamamlandı.`,rc:(p,m)=>`${p} ${m}. dakikada kırmızı kart gördü.`,
+ dom:(t,p,s)=>`${t} topa %${p} sahip oldu ve ${s} şut çekti.`},
+nl:{more:"Lees verder ›",m:"Nieuws",h:"Nieuws",all:"Alles",today:"Vandaag",yest:"Gisteren",none:"Nog geen afgelopen wedstrijden in deze selectie.",go:"Wedstrijddetails ›",err:"Nieuws kon niet laden. Probeer het later opnieuw.",sub:"Wedstrijdverslagen en ScoreAtlas-nieuws",
+ og:"e.d.",pen:"pen.",goals:"Doelpunten",red:"kreeg rood",min:"minuut",pos:"Balbezit",sh:"Schoten",sot:"Op doel",xg:"Verwachte goals",corn:"Corners",
+ hd:{d0:(h,a)=>`${h} en ${a} blijven steken op 0-0`,d:(h,a,s)=>`${h} en ${a} delen de punten: ${s}`,big:(w,s)=>`${w} wint ruim: ${s}`,cb:(w,s)=>`${w} komt terug van achterstand: ${s}`,late:(w,s)=>`${w} beslist het in de slotfase: ${s}`,ht:(p,w)=>`Hattrick ${p}, ${w} wint`,one:(p,w)=>`${p} bezorgt ${w} de zege`,away:(w,s)=>`${w} wint uit: ${s}`,win:(w,s)=>`${w} wint: ${s}`},
+ lead:(lg,rn,h,a,hs,as)=>`In de ${lg}${rn?` (speelronde ${rn})`:""} speelde ${h} tegen ${a}. De wedstrijd eindigde in ${hs}-${as}.`,
+ htx:(h,a,x,y)=>`Bij rust stond het ${h} ${x}-${y} ${a}.`,rc:(p,m)=>`${p} kreeg in de ${m}e minuut rood.`,
+ dom:(t,p,s)=>`${t} had ${p}% balbezit en schoot ${s} keer.`},
+en:{more:"Read more ›",m:"News",h:"News",all:"All",today:"Today",yest:"Yesterday",none:"No finished matches in this selection yet.",go:"Match details ›",err:"News could not load. Please try again later.",sub:"Match reports and ScoreAtlas news",
+ og:"o.g.",pen:"pen.",goals:"Goals",red:"was sent off",min:"minute",pos:"Possession",sh:"Shots",sot:"On target",xg:"Expected goals",corn:"Corners",
+ hd:{d0:(h,a)=>`${h} and ${a} play out goalless draw`,d:(h,a,s)=>`${h} and ${a} share the points: ${s}`,big:(w,s)=>`${w} run riot: ${s}`,cb:(w,s)=>`${w} come from behind: ${s}`,late:(w,s)=>`${w} snatch late winner: ${s}`,ht:(p,w)=>`${p} hat-trick fires ${w} to victory`,one:(p,w)=>`${p} strikes as ${w} win`,away:(w,s)=>`${w} win on the road: ${s}`,win:(w,s)=>`${w} win: ${s}`},
+ lead:(lg,rn,h,a,hs,as)=>`${h} faced ${a} in the ${lg}${rn?` (matchday ${rn})`:""}. The match finished ${hs}-${as}.`,
+ htx:(h,a,x,y)=>`At half-time it was ${h} ${x}-${y} ${a}.`,rc:(p,m)=>`${p} was sent off in the ${m}th minute.`,
+ dom:(t,p,s)=>`${t} had ${p}% of the ball and ${s} shots.`}};
+const nwL=()=>NWT[typeof LANG=="string"?LANG:"en"]||NWT[{us:"en"}[LANG]]||NWT.en;
+let NWF=null,NWBUSY=0,NWS={};
+const nwDef=()=>({tr:"sl",nl:"ed",de:"bl",es:"ll",la:"ll",it:"sa",fr:"l1",pt:"pt",br:"pt"})[LANG]||"pl";
+const nwGet=k=>{try{return JSON.parse(localStorage.getItem("nw2:"+k)||"null")}catch(e){return null}},nwPut=(k,v)=>{try{localStorage.setItem("nw2:"+k,JSON.stringify(v))}catch(e){try{Object.keys(localStorage).filter(x=>x.startsWith("nw2:")).slice(0,60).forEach(x=>localStorage.removeItem(x))}catch(_){}}};
+const SN=n=>{try{return typeof snn=="function"?snn(n):n}catch(e){return n}};
+function nwArt(f){const T=nwL(),h=f.teams.home.name,a=f.teams.away.name,hs=f.goals.home|0,as=f.goals.away|0,sc=`${h} ${hs}-${as} ${a}`;
+const ev=(f.events||[]).filter(e=>!/shootout/i.test(e.comments||""));
+const G=ev.filter(e=>e.type=="Goal"&&!/missed/i.test(e.detail||"")).map(e=>({p:(e.player&&e.player.name)||"?",m:((e.time&&e.time.elapsed)||0)+((e.time&&e.time.extra)?"+"+e.time.extra:""),mm:((e.time&&e.time.elapsed)||0)+((e.time&&e.time.extra)||0)/100,tid:e.team&&e.team.id,og:/own/i.test(e.detail||""),pen:/penalty/i.test(e.detail||"")}));
+const R=ev.filter(e=>e.type=="Card"&&/red|second yellow/i.test(e.detail||""));
+const hid=f.teams.home.id,W=hs>as?h:as>hs?a:null,wid=hs>as?hid:as>hs?f.teams.away.id:null;
+let x=0,y=0,trail=false,last=null;for(const g of G){const home=g.tid==hid;home?x++:y++;if(wid){const wx=wid==hid?x:y,lx=wid==hid?y:x;if(wx<lx)trail=true;if(wx==lx+1&&(wid==hid?home:!home))last=g}}
+const cnt={};G.filter(g=>!g.og).forEach(g=>cnt[g.p]=(cnt[g.p]||0)+1);const ht=Object.entries(cnt).find(([p,c])=>c>=3);
+const H=T.hd;let hl;
+if(!W)hl=hs==0?H.d0(h,a):H.d(h,a,`${hs}-${as}`);
+else if(ht)hl=H.ht(ht[0],W);
+else if(trail)hl=H.cb(W,sc);
+else if(last&&last.mm>=85&&Math.abs(hs-as)==1)hl=H.late(W,sc);
+else if(Math.abs(hs-as)>=3)hl=H.big(W,sc);
+else if(hs+as==1&&G[0]&&!G[0].og)hl=H.one(G[0].p,W);
+else if(wid!=hid)hl=H.away(W,sc);
+else hl=H.win(W,sc);
+const rn=(/^regular season\s*-\s*(\d+)$/i.exec(f.league.round||"")||[])[1]||"";
+let p=T.lead(f.league.name,rn,h,a,hs,as);
+const sh=f.score&&f.score.halftime;if(sh&&sh.home!=null&&(hs+as)>0)p+=" "+T.htx(h,a,sh.home,sh.away);
+R.forEach(e=>{p+=" "+T.rc((e.player&&e.player.name)||"?",(e.time&&e.time.elapsed)||"")});
+const st={};(f.statistics||[]).forEach(z=>{const o={};(z.statistics||[]).forEach(t=>o[t.type]=t.value);st[z.team.id]=o});
+const sH=st[hid]||{},sA=st[f.teams.away.id]||{},pv=v=>parseInt(v)||0;
+let dom="";if(pv(sH["Ball Possession"])||pv(sA["Ball Possession"])){const hp=pv(sH["Ball Possession"]),top=hp>=50;dom=T.dom(top?h:a,top?hp:pv(sA["Ball Possession"]),pv((top?sH:sA)["Total Shots"]))}
+if(dom)p+=" "+dom;
+const gl=G.length?`<div class="gl">⚽ ${T.goals}: ${G.map(g=>`${esc(g.p)} ${g.m}'${g.og?` (${T.og})`:g.pen?` (${T.pen})`:""}`).join(", ")}</div>`:"";
+const chips=[];const two=(l,k,s)=>{const u=sH[k],v=sA[k];if(u!=null||v!=null)chips.push(`${l} ${(u??0)}${s||""}–${(v??0)}${s||""}`)};
+two(T.pos,"Ball Possession");two(T.sh,"Total Shots");two(T.sot,"Shots on Goal");if(sH.expected_goals!=null)two(T.xg,"expected_goals");
+return {id:f.fixture.id,ts:(f.fixture.timestamp||0)*1000,lid:f.league.id,ll:f.league.logo||"",lg:f.league.name,h,a,hl:f.teams.home.logo||"",al:f.teams.away.logo||"",hs,as,t:hl,p,gl,ch:chips,sc:(G.length+(R.length?2:0)+(trail?3:0)+(ht?3:0)+(Math.abs(hs-as)>=3?2:0))}}
+async function nwLoad(){if(NWBUSY)return;NWBUSY=1;nwPosts();const keyL=NWLG.reduce((o,[k,ids])=>(ids.forEach(i=>o[i]=1),o),{});const out=[];
+try{for(const d of [0,-1]){const day=dkey(d);let fx=[];try{fx=await api1("/fixtures?date="+day)}catch(e){if(d==0)throw e}
+const fin=(fx||[]).filter(f=>keyL[f.league.id]&&/^(FT|AET|PEN)$/.test(f.fixture.status.short));
+const need=fin.filter(f=>!nwGet(f.fixture.id+":"+LANG)).map(f=>f.fixture.id);
+for(let i=0;i<need.length;i+=20){try{const r=await api("/fixtures?ids="+need.slice(i,i+20).join("-"));(r||[]).forEach(f=>{if(/^(FT|AET|PEN)$/.test(f.fixture.status.short))nwPut(f.fixture.id+":"+LANG,nwArt(f))})}catch(e){}}
+fin.forEach(f=>{const a=nwGet(f.fixture.id+":"+LANG);if(a){a.d=d;out.push(a)}})}
+NWS={t:Date.now(),l:LANG,list:out}}catch(e){NWS={t:Date.now(),l:LANG,list:[],err:1}}NWBUSY=0;if(view=="news")newsDraw()}
+let NWP=null;async function nwPosts(){try{const r=await fetch((typeof pxBase=="function"?pxBase():"https://api.scoreatlas.org")+"/news");if(r.ok){NWP=await r.json();if(view=="news")newsDraw()}}catch(e){}}
+const nwPL=()=>{const L=typeof LANG=="string"?LANG:"en",l2=L=="us"?"en":L;return (NWP||[]).filter(x=>(x.l=="all"||x.l==l2)&&Date.now()-x.ts<30*864e5&&(x.lg=="gen"||NWF=="all"||x.lg==NWF||(x.lg=="tr"&&(NWF=="sl"||NWF=="tk"))))};
+function nwBody(t){return esc(t).split(/\n\s*\n/).map(p=>"<p>"+p.replace(/\n/g,"<br>")+"</p>").join("")}
+function newsView(){if(!NWF)NWF=nwDef();if(!NWS.list||NWS.l!=LANG||Date.now()-NWS.t>300000){NWS.list=null;nwLoad()}newsDraw()}
+function newsDraw(){const T=nwL(),fl=[["all",[],T.all],...NWLG];
+let h=`<div class="rfh"><span class="rfi">📰</span><div><h2>${T.h}</h2><p class="mut" style="margin:2px 0 0">${T.sub}</p></div></div><div class="nwf">${fl.map(([k,,n])=>`<button type="button" class="tab${NWF==k?" on":""}" data-nwf="${k}">${n}</button>`).join("")}</div>`;
+{const P=nwPL().slice(0,10),T2=nwL();if(P.length){h+=`<div class="nwd">✍️ ScoreAtlas</div>`+P.map(x=>{const lng=x.b.length>320;return `<article class="nwa nwp"><div class="nl">✍️ ScoreAtlas · ${new Date(x.ts).toLocaleDateString(typeof LANG=="string"&&LANG=="nl"?"nl-NL":LANG=="tr"?"tr-TR":"en-GB",{day:"numeric",month:"long"})}</div><h3>${esc(x.t)}</h3><div class="nwb${lng?" cut":""}">${nwBody(x.b)}</div>${lng?`<button type="button" class="go" data-nwm="1" style="background:none;border:0;padding:0;cursor:pointer;font:inherit;font-weight:800">${T2.more}</button>`:""}</article>`}).join("")}}
+if(!NWS.list){h+='<div class="nwsk"></div><div class="nwsk"></div><div class="nwsk"></div>'}
+else if(NWS.err&&!NWS.list.length)h+=`<p class="mut" style="text-align:center;padding:30px">${T.err}</p>`;
+else{const ids=NWF=="all"?null:(NWLG.find(x=>x[0]==NWF)||[0,[]])[1];const L=NWS.list.filter(a=>!ids||ids.includes(a.lid)).sort((x,y)=>x.d!=y.d?y.d-x.d:NWF=="all"?(y.sc-x.sc)||(y.ts-x.ts):(y.ts-x.ts));
+if(!L.length)h+=`<p class="mut" style="text-align:center;padding:30px">${T.none}</p>`;
+let cd=null;L.slice(0,60).forEach(a=>{if(a.d!==cd){cd=a.d;h+=`<div class="nwd">${a.d==0?T.today:T.yest}</div>`}
+h+=`<article class="nwa" data-nwo="${a.id}"><div class="nl">${a.ll?`<img src="${esc(a.ll)}" alt="" width="16" height="16" loading="lazy">`:""}${esc(a.lg)}</div><h3>${esc(a.t)}</h3><div class="sc"><span><img src="${esc(a.hl)}" alt="" width="26" height="26" loading="lazy">${esc(SN(a.h))}</span><b>${a.hs} - ${a.as}</b><span>${esc(SN(a.a))}<img src="${esc(a.al)}" alt="" width="26" height="26" loading="lazy"></span></div><p>${esc(a.p)}</p>${a.gl}${a.ch.length?`<div class="st">${a.ch.map(c=>`<i>${esc(c)}</i>`).join("")}</div>`:""}<span class="go">${T.go}</span></article>`})}
+$("main").innerHTML=h}
+document.addEventListener("click",e=>{let x;if(x=e.target.closest("[data-nwm]")){const b=x.previousElementSibling;b.classList.remove("cut");x.remove();return}if(x=e.target.closest("[data-nwf]")){NWF=x.dataset.nwf;newsDraw();return}if(x=e.target.closest("[data-nwo]")){try{openMatch(+x.dataset.nwo)}catch(_){}}});
 </script>
 </body></html>
