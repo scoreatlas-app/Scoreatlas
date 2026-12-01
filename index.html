@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl" translate="no" data-theme="light"><head><meta name="sa-build" content="2026-12-01-11"><meta name="sa-version" content="v115"><meta charset="utf-8"><script>try{if(location.protocol=="http:"&&/(^|\.)scoreatlas\.org$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)}catch(e){}</script>
+<html lang="nl" translate="no" data-theme="light"><head><meta name="sa-build" content="2026-12-01-12"><meta name="sa-version" content="v115"><meta charset="utf-8"><script>try{if(location.protocol=="http:"&&/(^|\.)scoreatlas\.org$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)}catch(e){}</script>
 <link rel="preconnect" href="https://api.scoreatlas.org" crossorigin><script>try{window.__fx0=fetch("https://api.scoreatlas.org/fixtures?date="+new Date().toLocaleDateString("sv-SE")).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}catch(e){}</script><link rel="preconnect" href="https://media.api-sports.io" crossorigin><link rel="dns-prefetch" href="https://en.wikipedia.org"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ScoreAtlas · Live Football Scores</title>
 <meta name="description" content="Live scores, goals, line-ups and standings from every league. Free, in 14 languages.">
@@ -1414,7 +1414,7 @@ function asideR(){const L=M.filter(m=>m.st=="live").slice(0,8);return`<div class
 async function setDay(n){day=n;if(API.on){try{await loadAll()}catch(e){}}render()}
 let PILL="";function updPill(f){try{const n=M.filter(m=>m.st=="live").length,p=$("lp");if(!p)return;const k=n+"|"+(onlyLive?1:0);if(!f&&k==PILL&&p.firstChild)return;PILL=k;p.className="lpill"+(onlyLive?" on":"");p.innerHTML=`<span class="dot"></span>${n} Live`}catch(e){}}setInterval(updPill,1500);
 function render(){
-$("ft").textContent=(API.on?"Live data via API-Football.":"DEMO: voorbeelddata en gesimuleerde updates, geen echte uitslagen.")+" · v135";
+$("ft").textContent=(API.on?"Live data via API-Football.":"DEMO: voorbeelddata en gesimuleerde updates, geen echte uitslagen.")+" · v136";
 {const WH='<svg viewBox="0 0 24 24" width="25" height="25" fill="currentColor" aria-hidden="true"><path d="M2 8.5A1.5 1.5 0 0 1 3.5 7H12c1 0 1.9.4 2.6 1A6.5 6.5 0 1 1 9.5 20.4 6.5 6.5 0 0 1 8 8.8V8.5H3.5V10H2z" opacity=".0"/><path d="M3 8h10.2a7 7 0 1 1-6.9 8.2L7 16V10H3z"/><circle cx="14.5" cy="15" r="2.6" fill="var(--wh,#16a24a)"/><circle cx="19" cy="6.5" r="1.6"/></svg>';$("nav").innerHTML="";
 $("nmore").innerHTML="";$("nmore").hidden=true}
 $("sub").innerHTML=view=="wed"&&SPORTS_ON?["Voetbal","Basketbal","Tennis","Volleybal","Overige sporten"].map(k=>`<button class="tab ${sport==k?"on":""}" data-s="${k}">${k}</button>`).join(""):"";
@@ -1880,7 +1880,7 @@ for(let i=0;i<need.length;i+=20){try{const r=await api("/fixtures?ids="+need.sli
 fin.forEach(f=>{const a=nwGet(f.fixture.id+":"+LANG);if(a){a.d=d;out.push(a)}})}
 NWS={t:Date.now(),l:LANG,list:out}}catch(e){NWS={t:Date.now(),l:LANG,list:[],err:1}}NWBUSY=0;if(view=="news")newsDraw()}
 let NWP=null;async function nwPosts(){try{const r=await fetch((typeof pxBase=="function"?pxBase():"https://api.scoreatlas.org")+"/news");if(r.ok){NWP=await r.json();if(view=="news")newsDraw()}}catch(e){}}
-const nwPL=()=>{const L=typeof LANG=="string"?LANG:"en",l2=L=="us"?"en":L;return (NWP||[]).filter(x=>(x.l=="all"||x.l==l2||(x.l=="en"&&l2!="tr"&&l2!="nl"))&&Date.now()-x.ts<30*864e5&&(x.lg=="gen"||NWF=="all"||x.lg==NWF||(x.lg=="tr"&&(NWF=="sl"||NWF=="tk"))))};
+const nwPL=()=>{const L=typeof LANG=="string"?LANG:"en",l2=L=="us"?"en":L=="la"?"es":L;const own=new Set((NWP||[]).map(x=>x.l));return (NWP||[]).filter(x=>(x.l=="all"||x.l==l2||(x.l=="en"&&!["tr","nl","es","de"].includes(l2)))&&Date.now()-x.ts<30*864e5&&(x.lg=="gen"||NWF=="all"||x.lg==NWF||(x.lg=="tr"&&(NWF=="sl"||NWF=="tk"))))};
 function nwBody(t){const inl=x=>x.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");let first=true;return String(t).replace(/^\s*(Başlık|Metin)\s*:\s*/i,"").split(/\n\s*\n/).map(p=>{p=p.trim();if(!p)return"";const L=p.split("\n");
 if(/^#{1,3}\s/.test(p))return"<h4 class=\"nwh\">"+inl(esc(p.replace(/^#{1,3}\s*/,"")))+"</h4>";
 if(L.every(l=>/^\s*([-•✅▪️●]|\d+[.)])\s+/.test(l)))return"<ul class=\"nwul\">"+L.map(l=>"<li>"+inl(esc(l.replace(/^\s*([-•✅▪️●]|\d+[.)])\s+/,"")))+"</li>").join("")+"</ul>";
