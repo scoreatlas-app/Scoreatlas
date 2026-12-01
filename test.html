@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl" translate="no" data-theme="light"><head><meta name="sa-build" content="2026-12-01-15"><meta name="sa-version" content="v115"><meta charset="utf-8"><script>try{if(location.protocol=="http:"&&/(^|\.)scoreatlas\.org$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)}catch(e){}</script>
+<html lang="nl" translate="no" data-theme="light"><head><meta name="sa-build" content="2026-12-01-16"><meta name="sa-version" content="v115"><meta charset="utf-8"><script>try{if(location.protocol=="http:"&&/(^|\.)scoreatlas\.org$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)}catch(e){}</script>
 <link rel="preconnect" href="https://api.scoreatlas.org" crossorigin><script>try{window.__fx0=fetch("https://api.scoreatlas.org/fixtures?date="+new Date().toLocaleDateString("sv-SE")).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}catch(e){}</script><link rel="preconnect" href="https://media.api-sports.io" crossorigin><link rel="dns-prefetch" href="https://en.wikipedia.org"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ScoreAtlas · Live Football Scores</title>
 <meta name="description" content="Live scores, goals, line-ups and standings from every league. Free, in 14 languages.">
@@ -1339,7 +1339,7 @@ const sseStart=()=>{if(ES||!API.on||!window.EventSource||document.hidden||Date.n
 e0.addEventListener("hi",()=>{ESOK=Date.now();PL0=Date.now();pollLive()});
 e0.addEventListener("hb",()=>{ESOK=Date.now()});
 e0.addEventListener("d",ev=>{ESOK=Date.now();ESD=Date.now();LPT=Date.now();try{const l=JSON.parse(ev.data);applyLive(l,false);if(view=="wed")main_wed();if(open){const mm=M.find(x=>x.id==open),f=mm&&l.find(z=>z.fixture&&z.fixture.id==mm.id);if(f&&mm.api&&mm.st=="live"&&f.events&&f.events.length>=(mm.ev||[]).length){mm.ev=f.events;try{evFix(mm)}catch(e){}}rs()}}catch(e){}});
-e0.addEventListener("m",ev=>{ESOK=Date.now();try{const o=JSON.parse(ev.data);let ch=0;Object.keys(o).forEach(k=>{const x=M.find(m=>m.id==k);if(x&&x.st=="live"&&o[k]!=null&&x.min!=o[k]){x.min=o[k];ch=1}});if(ch&&view=="wed")main_wed()}catch(e){}});
+e0.addEventListener("m",ev=>{ESOK=Date.now();try{const o=JSON.parse(ev.data);let ch=0;Object.keys(o).forEach(k=>{if(k[0]=="x"){const x=M.find(m=>m.id==k.slice(1));if(x&&x.st=="live"&&(o[k]|0)!=(x.ex|0)){x.ex=o[k]|0;ch=1}return}const x=M.find(m=>m.id==k);if(x&&x.st=="live"&&o[k]!=null&&x.min!=o[k]){x.min=o[k];if(o["x"+k]==null)x.ex=0;ch=1}});if(ch&&view=="wed")main_wed();if(ch&&open)try{rs()}catch(e){}}catch(e){}});
 e0.onerror=()=>{if(e0.readyState==2&&ES===e0)ES=null}};
 document.addEventListener("visibilitychange",()=>{if(document.hidden)sseStop();else{sseStart();PL0=Date.now();pollLive()}});
 setInterval(()=>{const fl=M.some(m=>m.st=="live"&&followed(m)),lv=M.some(m=>m.st=="live"),sse=ES&&Date.now()-ESOK<20000;if(lv&&!ES)sseStart();const gap=sse?60000:document.hidden?(fl?20000:60000):(lv?10000:30000);if(Date.now()-PL0>=gap-300){PL0=Date.now();pollLive()}},2000);
