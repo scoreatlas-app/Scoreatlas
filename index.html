@@ -2061,6 +2061,22 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 .scn small{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden}.scn small img{width:14px;height:14px;object-fit:contain}
 .scs{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}.scs i{font-style:normal;font-size:11.5px;font-weight:800;background:var(--bg2,#f1f6f3);border-radius:8px;padding:2px 7px;font-variant-numeric:tabular-nums}
 .sca{text-align:center}.sca b{display:block;font-size:20px;font-weight:900;line-height:1;color:var(--pitch,#16a24a)}.sca small{font-size:10px;font-weight:800;color:var(--mut);letter-spacing:.5px}
+
+/* tijdlijn v2: rustiger en moderner */
+.sh .tl:before{width:2px;background:var(--line);opacity:.9}
+.sh .tl .ev{margin:10px 0}
+.sh .tl .ev .m{background:var(--card);color:var(--mut);border:1px solid var(--line);font-weight:700;font-size:12px;padding:2px 8px;min-width:40px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.sh .tl .ev.g .m{background:var(--tx);color:var(--card);border-color:transparent}
+.sh .tl .ev .n{font-weight:600;font-size:14.5px;color:var(--tx)}
+.sh .tl .ev .s{font-weight:500;font-size:12px;color:var(--mut)}
+.sh .tl .ev.g .l:not(:empty),.sh .tl .ev.g .r:not(:empty){background:var(--card);border:1px solid var(--line);box-shadow:0 4px 14px rgba(16,24,40,.07);border-radius:14px;padding:8px 12px}
+.sh .tl .ev.g .n{font-weight:800;font-size:15px}
+.sh .tl .ev.g .l>.s:first-child,.sh .tl .ev.g .r>.s:first-child{display:inline-block;font-weight:800;color:var(--tx);background:color-mix(in srgb,var(--tx) 8%,transparent);border-radius:999px;padding:1px 8px;font-size:11.5px;margin-bottom:3px;font-variant-numeric:tabular-nums}
+.sh .tl .mk{margin:12px 0}
+.sh .tl .mk b{background:var(--card);color:var(--tx);border:1px solid var(--line);font-weight:700;font-size:12px;padding:4px 13px;box-shadow:0 1px 3px rgba(16,24,40,.06)}
+.sh .tl .mk b .hsc{background:var(--tx);color:var(--card)}
+.sh .tl .mk b.live{background:var(--acc);color:#fff;border-color:transparent}
+.sh .tl .cd{width:9px;height:12px;border-radius:2px;vertical-align:-1px}
 </style><script>
 /* v132: Scout – jonge talenten t/m 21 jaar, berekend op de server uit echte seizoensstatistieken */
 const SCT={tr:{k:"SCOUT",h:"Genç yetenekler",p:"Büyük liglerde bu sezon forma giyen 21 yaş ve altı oyuncular. Puan; maç reytingi, süre, gol+asist ve yaşa göre hesaplanır.",all:"Tümü",u19:"U19",u21:"U21",pos:{"":"Hepsi",Attacker:"Forvet",Midfielder:"Orta saha",Defender:"Defans",Goalkeeper:"Kaleci"},age:"yaş",min:"dk",wait:"Scout listesi hazırlanıyor. İlk liste birkaç saat içinde dolar.",err:"Liste yüklenemedi.",upd:"Güncelleme",lg:"Tüm ligler"},
