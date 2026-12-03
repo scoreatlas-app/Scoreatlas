@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl" translate="no" data-theme="light"><head><meta name="sa-build" content="2026-12-03-04"><meta name="sa-version" content="v115"><meta charset="utf-8"><script>const VCFX={"çorum city stadium":"Çorum","corum city stadium":"Çorum"};function vcFix(v){v=v||{};return VCFX[(v.name||"").toLowerCase()]||v.city||""}
+<html lang="nl" translate="no" data-theme="light"><head><meta name="sa-build" content="2026-12-03-05"><meta name="sa-version" content="v115"><meta charset="utf-8"><script>const VCFX={"çorum city stadium":"Çorum","corum city stadium":"Çorum"};function vcFix(v){v=v||{};return VCFX[(v.name||"").toLowerCase()]||v.city||""}
 try{if(location.protocol=="http:"&&/(^|\.)scoreatlas\.org$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)}catch(e){}</script>
 <link rel="preconnect" href="https://api.scoreatlas.org" crossorigin><script>try{window.__fx0=fetch("https://api.scoreatlas.org/fixtures?date="+new Date().toLocaleDateString("sv-SE")).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}catch(e){}</script><link rel="preconnect" href="https://media.api-sports.io"><link rel="dns-prefetch" href="https://en.wikipedia.org"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ScoreAtlas · Live Football Scores</title>
@@ -1339,13 +1339,13 @@ if(!a&&!b&&!p){const m=sl.match(/(1[89]\d\d|20\d\d)(?:\s*[–\-\/]\s*(\d{2,4}))?
 const y0=a||p||b,y1=b||p||a;if(!y0)return;const lb=y0&&y1&&y1!=y0?y0+"/"+String(y1).slice(2):String(y0),cid=v("c")(r),key=cid+"|"+lb;if(seen.has(key))return;seen.add(key);
 let g=G.get(cid);if(!g){g={n:cl,y:[],k:[]};G.set(cid,g)}g.y.push(lb);g.k.push(y0)});
 const L=[...G.values()].map(g=>{const o=g.y.map((l,i)=>[l,g.k[i]]).sort((x,z)=>z[1]-x[1]);return{n:g.n,y:o.map(x=>x[0])}}).sort((x,z)=>z.y.length-x.y.length);return L.length?L:null}
-async function tmTitExt(T,G){try{const r=await api1("/leagues?team="+T.id);let Ls=(r||[]).filter(x=>x.league&&x.league.type=="League");const cu=Ls.filter(x=>(x.seasons||[]).some(s=>s.current));Ls=(cu.length?cu:Ls).slice(0,2);
+async function tmTitExt(T,G){try{const r=await api1("/leagues?team="+T.id);let Ls=(r||[]).filter(x=>x.league&&x.league.type=="League");const cu=Ls.filter(x=>(x.seasons||[]).some(s=>s.current)),gm=x=>{const f=fold(x.league.name);return G.some(z=>{const a=fold(z.n);return a==f||a.includes(f)||f.includes(a)})?0:1};Ls=(cu.length?cu:Ls).map((x,i)=>[x,i]).sort((a,b)=>gm(a[0])-gm(b[0])||a[1]-b[1]).map(x=>x[0]).slice(0,2);
 const jobs=[];Ls.forEach(x=>{const ln=x.league.name,f=fold(ln);let g=G.find(z=>{const a=fold(z.n);return a==f||a.includes(f)||f.includes(a)});if(!g){g={n:ln,y:[]};g.nw=1}
 const last=Math.max(0,...g.y.map(v=>parseInt(v)||0));(x.seasons||[]).filter(s=>!s.current&&s.year>=last).sort((a,b)=>b.year-a.year).slice(0,g.nw?10:8).forEach(s=>{const lb=fmtS(s);if(!g.y.includes(lb))jobs.push({g,lid:x.league.id,y:s.year,lb})})});
 const work=async()=>{while(jobs.length&&TMS===T){const j=jobs.shift();try{const st=await api1("/standings?league="+j.lid+"&season="+j.y+"&team="+T.id),rows=[].concat(...((((st||[])[0]||{}).league||{}).standings||[])),me=rows.find(z=>z.team&&z.team.id==T.id);if(me&&me.rank==1&&!j.g.y.includes(j.lb)){j.g.y.push(j.lb);if(j.g.nw){delete j.g.nw;G.push(j.g)}}}catch(e){}}};
 await Promise.all([work(),work(),work()]);
 G.forEach(g=>g.y.sort((a,b)=>parseInt(b)-parseInt(a)));G.sort((a,b)=>b.y.length-a.y.length)}catch(e){}}
-async function tmTitles(){const T=TMS;if(!T||T.tit)return;const wl=WK[LANG]||"en",ck2="tt3:"+T.id+":"+wl,c2=SAG(ck2);if(c2&&c2.v){T.tit={src:"wd",G:c2.v,busy:false};tmDraw();return}
+async function tmTitles(){const T=TMS;if(!T||T.tit)return;const wl=WK[LANG]||"en",ck2="tt4:"+T.id+":"+wl,c2=SAG(ck2);if(c2&&c2.v){T.tit={src:"wd",G:c2.v,busy:false};tmDraw();return}
 T.tit={busy:true,L:[],done:0,total:0,bad:0};tmDraw();
 try{const G=await tmTitWDGet(T,wl);if(G&&TMS===T){T.tit={src:"wd",G,busy:true};tmDraw();await tmTitExt(T,G);if(TMS===T){T.tit={src:"wd",G,busy:false};SAP(ck2,G);tmDraw()}return}}catch(e){}
 if(TMS!==T)return;const ck="tt:"+T.id,c0=SAG(ck);if(c0&&c0.v){T.tit={...c0.v,busy:false};tmDraw();return}
