@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl" translate="no" data-theme="light"><head><meta name="sa-build" content="2026-12-05-02"><meta name="sa-version" content="v115"><meta charset="utf-8"><link rel="canonical" href="https://scoreatlas.org/"><script>const VCFX={"çorum city stadium":"Çorum","corum city stadium":"Çorum"};function vcFix(v){v=v||{};return VCFX[(v.name||"").toLowerCase()]||v.city||""}
+<html lang="nl" translate="no" data-theme="light"><head><meta name="sa-build" content="2026-12-05-03"><meta name="sa-version" content="v115"><meta charset="utf-8"><link rel="canonical" href="https://scoreatlas.org/"><script>const VCFX={"çorum city stadium":"Çorum","corum city stadium":"Çorum"};function vcFix(v){v=v||{};return VCFX[(v.name||"").toLowerCase()]||v.city||""}
 try{if(location.protocol=="http:"&&/(^|\.)scoreatlas\.org$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)}catch(e){}</script>
 <link rel="preconnect" href="https://api.scoreatlas.org" crossorigin><script>try{window.__fx0=fetch("https://api.scoreatlas.org/fixtures?date="+new Date().toLocaleDateString("sv-SE")).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}catch(e){}</script><link rel="preconnect" href="https://media.api-sports.io"><link rel="dns-prefetch" href="https://en.wikipedia.org"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ScoreAtlas · Live Football Scores</title>
@@ -853,13 +853,14 @@ const cur=sea(),cached=!!(c0&&c0.v&&c0.v.ys&&c0.v.ys.length);
 P.ys=cached?c0.v.ys:[cur,cur-1,cur-2,cur-3,cur-4,cur-5];
 const Q=[],seen=new Set();
 const dr=()=>{if(P._d)return;P._d=setTimeout(()=>{P._d=0;if(PL===P)plDraw()},90)};
-const one=async y=>{try{const r=await api1("/players?id="+id+"&season="+y);P.seas[y]=((r[0]||{}).statistics||[]).map(PLC);if(!P.prof||!P.prof.name){const q=(r[0]||{}).player;if(q)P.prof={...q,...(P.prof||{})}}}catch(e){if(P.seas[y]==null)P.seas[y]=[]}dr()};
+const FL=[];const one=async y=>{try{const r=await api1("/players?id="+id+"&season="+y);P.seas[y]=((r[0]||{}).statistics||[]).map(PLC);if(!P.prof||!P.prof.name){const q=(r[0]||{}).player;if(q)P.prof={...q,...(P.prof||{})}}}catch(e){if(P.seas[y]==null)FL.push(y)}dr()};
 const work=async()=>{while(Q.length&&PL===P)await one(Q.shift())};
-const run=ys=>{ys.forEach(y=>{if(seen.has(y))return;seen.add(y);if(cached&&y<cur-1&&P.seas[y])return;Q.push(y)});const w=[];for(let i=0;i<Math.min(10,Q.length);i++)w.push(work());return Promise.all(w)};
+const run=ys=>{ys.forEach(y=>{if(seen.has(y))return;seen.add(y);if(cached&&y<cur-1&&P.seas[y]&&P.seas[y].length)return;Q.push(y)});const w=[];for(let i=0;i<Math.min(4,Q.length);i++)w.push(work());return Promise.all(w)};
 try{const first=run(P.ys);
 const pP=api1("/players/profiles?player="+id).catch(()=>[]).then(pr=>{const p0=(pr[0]||{}).player||pr[0]||null;if(p0)P.prof={...(P.prof||{}),...p0};dr()});
 const sP=api1("/players/seasons?player="+id).catch(()=>[]).then(sy=>{const l=(sy||[]).map(Number).filter(Boolean).sort((a,b)=>b-a);if(l.length)P.ys=l;dr();return run(P.ys)});
 await Promise.all([first,pP,sP]);
+for(let k=0;k<3&&FL.length&&PL===P;k++){await new Promise(r=>setTimeout(r,4000*(k+1)));const L=FL.splice(0);L.forEach(y=>Q.push(y));const w=[];for(let i=0;i<Math.min(3,Q.length);i++)w.push(work());await Promise.all(w)} // mislukt (API-limiet): rustig opnieuw
 SAP(ck,{prof:P.prof,ys:P.ys,seas:P.seas})}catch(e){P.err=e.message}
 P.busy=false;if(PL===P)plDraw()}
 function plClub(P){const ys=(P.ys||[]).filter(y=>(P.seas[y]||[]).length);if(!ys.length)return null;const L=P.seas[ys[0]].slice().sort((a,b)=>b.a-a.a);return L[0]}
