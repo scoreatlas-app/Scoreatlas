@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl" translate="no" data-theme="light"><head><meta name="sa-build" content="2026-12-07-04"><meta name="sa-version" content="v115"><meta charset="utf-8"><link rel="canonical" href="https://scoreatlas.org/"><script>const VCFX={"çorum city stadium":"Çorum","corum city stadium":"Çorum"};function vcFix(v){v=v||{};return VCFX[(v.name||"").toLowerCase()]||v.city||""}
+<html lang="nl" translate="no" data-theme="light"><head><meta name="sa-build" content="2026-12-07-05"><meta name="sa-version" content="v115"><meta charset="utf-8"><link rel="canonical" href="https://scoreatlas.org/"><script>const VCFX={"çorum city stadium":"Çorum","corum city stadium":"Çorum"};function vcFix(v){v=v||{};return VCFX[(v.name||"").toLowerCase()]||v.city||""}
 try{if(location.protocol=="http:"&&/(^|\.)scoreatlas\.org$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)}catch(e){}</script>
 <link rel="preconnect" href="https://api.scoreatlas.org" crossorigin><script>try{window.__fx0=fetch("https://api.scoreatlas.org/fixtures?date="+new Date().toLocaleDateString("sv-SE")).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}catch(e){}</script><link rel="preconnect" href="https://media.api-sports.io"><link rel="dns-prefetch" href="https://en.wikipedia.org"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ScoreAtlas · Live Football Scores</title>
@@ -988,10 +988,12 @@ async function wlSet(on){WLO=on;try{localStorage.setItem("lswl",on?"1":"0")}catc
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&WLO&&!WLK)wlSet(true)});
 let PG={},GCONF=45000;
 function goalPend(m,o){const n=m.s[0]+m.s[1],p=PG[m.id];if(p){p.n=n;return}PG[m.id]={n,b:String(o||"0,0").split(",").map(Number),t:setTimeout(()=>goalConfirm(m.id),GCONF)}}
-async function goalConfirm(id){const p=PG[id]||{n:0};delete PG[id];const m=M.find(z=>z.id==id);if(!m)return;let ok=true,ge=null;
-try{const[f,ev]=await Promise.all([api("/fixtures?id="+id),api("/fixtures/events?fixture="+id).catch(()=>[])]);const x=(f||[])[0]?mapFx(f[0]):null;if(x){Object.assign(m,x);if(x.s[0]+x.s[1]<p.n)ok=false}
-let lg=-1,lv=-1;(ev||[]).forEach((e,i)=>{if(e.type=="Goal"&&!/missed|shootout/i.test((e.detail||"")+(e.comments||"")))lg=i;if(e.type=="Var"&&/disallow|cancel/i.test(e.detail||""))lv=i});if(lv>=0&&lv>lg)ok=false;if(lg>=0&&ev[lg].time)ge=ev[lg].time.elapsed}catch(e){}
-if(ok)goalAlert(m);try{if(view=="wed")main_wed();if(open)rs()}catch(e){}}
+async function goalConfirm(id,tr){const p=PG[id]||{n:0,b:[0,0]};delete PG[id];const m=M.find(z=>z.id==id);if(!m)return;let ok=false,wait=false;
+try{const[f,ev]=await Promise.all([api("/fixtures?id="+id),api("/fixtures/events?fixture="+id).catch(()=>null)]);const x=(f||[])[0]?mapFx(f[0]):null;
+if(!x)wait=true;else{Object.assign(m,x);const tot=x.s[0]+x.s[1],base=(p.b[0]||0)+(p.b[1]||0);ok=tot>=p.n&&tot>base;
+if(ok&&Array.isArray(ev)&&ev.length){let g=0,c=0,lg=-1,lv=-1;ev.forEach((e,i)=>{if(e.type=="Goal"&&!/missed|shootout/i.test((e.detail||"")+(e.comments||""))){g++;lg=i}if(e.type=="Var"&&/disallow|cancel/i.test(e.detail||"")){c++;lv=i}});if(lv>lg)ok=false;else if(g-c<tot)wait=true}}}catch(e){wait=true}
+if(wait&&!tr){PG[id]={n:p.n,b:p.b,t:setTimeout(()=>goalConfirm(id,1),40000)};return}
+if(ok&&!wait)goalAlert(m);try{if(view=="wed")main_wed();if(open)rs()}catch(e){}}
 let TK=[],TKI=0,TKT=null,TK0=Date.now(),TKR=0,LPT=Date.now();
 function tkDraw(){const el=$("gs");if(!el)return;if(!TK.length){el.hidden=true;return}
 const x=TK[TKI%TK.length],m=x.m,nm=i=>`<span class="tn2${i==x.side?" sc":""}">${esc(sn(i?m.a:m.h))}</span>`;el.dataset.id=x.id;el.className=x.k=="x"?"x":"";
@@ -1796,7 +1798,7 @@ if(x=g("[data-h2]")){const mm=M.find(z=>z.id==open),f=mm&&(mm.h2f||[]).find(z=>z
 document.addEventListener("change",e=>{if(e.target.id=="dpk"&&e.target.value){const a=new Date(e.target.value+"T12:00:00"),t=new Date();t.setHours(12,0,0,0);if(!isNaN(a))setDay(Math.round((a-t)/864e5))}});
 document.addEventListener("input",e=>{if(e.target.id=="rq"){rfQ=e.target.value;refTable();return}if(e.target.id=="cq"){clist(e.target.value);teamSearch(e.target.value)}if(e.target.id=="stk"){window.stake=+e.target.value||0;const t=S.reduce((a,s)=>a*M.find(m=>m.id==s.id).o[s.k],1);$("pay").textContent="€ "+(t*window.stake).toFixed(2)}});
 document.addEventListener("change",e=>{if(e.target.id=="rfs"){rfSelV=e.target.value;refTable();return}if(e.target.id=="lg"){setLang(e.target.value);return}if(e.target.id=="ol"){onlyLive=e.target.checked;render()}});
-setInterval(()=>{if(document.hidden||!M.some(m=>!m.api&&m.st=="live"))return;M.forEach(m=>{if(m.api||m.st!="live")return;m.min++;if(Math.random()<.05){m.s[Math.random()<.5?0:1]++;if(followed(m))goalAlert(m)}if(m.min>=90)m.st="ft"});if(view=="wed"){main_wed();$("nav").querySelectorAll("button")}if(open)rs()},5000);
+setInterval(()=>{if(API.on||document.hidden||!M.some(m=>!m.api&&m.st=="live"))return;M.forEach(m=>{if(m.api||m.st!="live")return;m.min++;if(Math.random()<.05){m.s[Math.random()<.5?0:1]++;if(followed(m))goalAlert(m)}if(m.min>=90)m.st="ft"});if(view=="wed"){main_wed();$("nav").querySelectorAll("button")}if(open)rs()},5000);
 document.addEventListener("keydown",e=>{if(e.key=="Enter"){if(e.target.id=="cm")send(M.find(m=>m.id==open));else if(e.target.id=="aiq")aiSend();else if(e.target.id=="sq")srch(e.target.value)}});
 try{if(localStorage.getItem("lsck")!=="1")$("ck").hidden=false}catch(e){}
 $("ckb").onclick=()=>{$("ck").hidden=true;try{localStorage.setItem("lsck","1")}catch(e){}};
