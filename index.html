@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl" translate="no" data-theme="light"><head><meta name="sa-build" content="2026-12-07-10"><meta name="sa-version" content="v115"><meta charset="utf-8"><link rel="canonical" href="https://scoreatlas.org/"><script>const VCFX={"çorum city stadium":"Çorum","corum city stadium":"Çorum"};function vcFix(v){v=v||{};return VCFX[(v.name||"").toLowerCase()]||v.city||""}
+<html lang="nl" translate="no" data-theme="light"><head><meta name="sa-build" content="2026-12-07-11"><meta name="sa-version" content="v115"><meta charset="utf-8"><link rel="canonical" href="https://scoreatlas.org/"><script>const VCFX={"çorum city stadium":"Çorum","corum city stadium":"Çorum"};function vcFix(v){v=v||{};return VCFX[(v.name||"").toLowerCase()]||v.city||""}
 try{if(location.protocol=="http:"&&/(^|\.)scoreatlas\.org$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)}catch(e){}</script>
 <link rel="preconnect" href="https://api.scoreatlas.org" crossorigin><script>try{window.__fx0=fetch("https://api.scoreatlas.org/fixtures?date="+new Date().toLocaleDateString("sv-SE")).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}catch(e){}</script><link rel="preconnect" href="https://media.api-sports.io"><link rel="dns-prefetch" href="https://en.wikipedia.org"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ScoreAtlas · Live Football Scores</title>
@@ -2326,6 +2326,31 @@ html .lc>.lh .fs.on{color:#e0a800!important}
 .rpc em{font-style:normal;font-size:11px;font-weight:700;min-width:18px;height:22px;padding:0 4px;border-radius:4px;display:grid;place-items:center}
 .rpc .cy{background:#facc15;color:#3b2f00}
 .rpc .cr{background:#e11d48;color:#fff}
+
+/* Hakemler sayfası: compact en modern */
+.rfh{gap:10px;margin:4px 2px 10px}
+.rfh h2{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.rfh .mut{font-size:12px}
+.rfi{width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,var(--pitch) 14%,transparent);color:var(--pitch)}
+.rfi svg{width:20px;height:20px}
+.rfq,.rfd{background:color-mix(in srgb,var(--card) 80%,transparent);border:1px solid color-mix(in srgb,var(--line) 65%,transparent);border-radius:12px;padding:0 12px;margin-bottom:8px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.rfq span{font-size:14px;opacity:.7}
+.rfq input{font-size:16px;padding:9px 0}
+.rfd summary{padding:9px 0;font-size:13px;font-weight:500}
+.rfc{gap:6px;padding:0 0 8px}
+.rfc .rs{padding:5px 11px;font-size:12.5px;font-weight:500;background:color-mix(in srgb,var(--card) 80%,transparent);border-color:color-mix(in srgb,var(--line) 70%,transparent)}
+.rfc .rs.on{background:var(--pitch);border-color:var(--pitch);color:#fff}
+.rfl{background:color-mix(in srgb,var(--card) 80%,transparent);border:1px solid color-mix(in srgb,var(--line) 65%,transparent);border-radius:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.rfr{grid-template-columns:22px minmax(0,1fr) auto;gap:10px;padding:9px 12px;border-top:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
+.rfk{font-size:11.5px;font-weight:600}
+.rfb{gap:1px}
+.rfn1{font-size:14px;font-weight:600;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rfs1{font-size:11.5px}
+.rfx{gap:2px 9px;font-size:11px;margin-top:2px}
+.rfx b{font-weight:600}
+.rfv b{font-size:16px;font-weight:700;color:var(--pitch)}
+.rfv small{font-size:10px}
+.rfn{font-size:11.5px}
 </style><script>
 /* v132: Scout – jonge talenten t/m 21 jaar, berekend op de server uit echte seizoensstatistieken */
 const SCT={tr:{k:"SCOUT",h:"Genç yetenekler",p:"Büyük liglerde bu sezon forma giyen 21 yaş ve altı oyuncular. Puan; maç reytingi, süre, gol+asist ve yaşa göre hesaplanır.",all:"Tümü",u19:"U19",u21:"U21",pos:{"":"Hepsi",Attacker:"Forvet",Midfielder:"Orta saha",Defender:"Defans",Goalkeeper:"Kaleci"},age:"yaş",min:"dk",wait:"Scout listesi hazırlanıyor. İlk liste birkaç saat içinde dolar.",err:"Liste yüklenemedi.",upd:"Güncelleme",lg:"Tüm ligler"},
