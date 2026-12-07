@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl" translate="no" data-theme="light"><head><meta name="sa-build" content="2026-12-07-09"><meta name="sa-version" content="v115"><meta charset="utf-8"><link rel="canonical" href="https://scoreatlas.org/"><script>const VCFX={"çorum city stadium":"Çorum","corum city stadium":"Çorum"};function vcFix(v){v=v||{};return VCFX[(v.name||"").toLowerCase()]||v.city||""}
+<html lang="nl" translate="no" data-theme="light"><head><meta name="sa-build" content="2026-12-07-10"><meta name="sa-version" content="v115"><meta charset="utf-8"><link rel="canonical" href="https://scoreatlas.org/"><script>const VCFX={"çorum city stadium":"Çorum","corum city stadium":"Çorum"};function vcFix(v){v=v||{};return VCFX[(v.name||"").toLowerCase()]||v.city||""}
 try{if(location.protocol=="http:"&&/(^|\.)scoreatlas\.org$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)}catch(e){}</script>
 <link rel="preconnect" href="https://api.scoreatlas.org" crossorigin><script>try{window.__fx0=fetch("https://api.scoreatlas.org/fixtures?date="+new Date().toLocaleDateString("sv-SE")).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}catch(e){}</script><link rel="preconnect" href="https://media.api-sports.io"><link rel="dns-prefetch" href="https://en.wikipedia.org"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ScoreAtlas · Live Football Scores</title>
@@ -1553,7 +1553,12 @@ const RFD=[["Premier League",39],["La Liga",140],["Serie A",135],["Bundesliga",7
 const TRU=LANG=="tr"||/Istanbul/.test((()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){return""}})());let rfCty=TRU?"Turkey":"",rfCtyU=null,rfAuto=0,rfSelV=(TRU?"203|":"39|")+sea(),rfSort="m",rfQ="",rfMsg="";
 const RFK=[["m","Gespeeld"],["y","Geel/wedstr."],["r","Rood/wedstr."],["f","Fouten/wedstr."],["p","Penalty's/wedstr."],["g","Doelp./wedstr."]];
 const nrm=x=>String(x).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-function rfAgg(q){const A={},nq=q?nrm(q):"";Object.values(RF).forEach(v=>Object.entries(v.rows||{}).forEach(([n,o])=>{const[nm,c]=n.split(", "),key=nrm(nm);if(nq&&!key.includes(nq))return;const z=A[key]=A[key]||{n:nm,c:c||"",lgs:[],m:0,y:0,r:0,f:0,fc:0,p:0,g:0,fi:"9999",la:"0"};z.m+=o.m;z.y+=o.y;z.r+=o.r;z.f+=o.f||0;z.fc+=o.fc||0;z.p+=o.p||0;z.g+=o.g||0;if(o.fi<z.fi)z.fi=o.fi;if(o.la>z.la)z.la=o.la;if(!z.lgs.includes(v.n))z.lgs.push(v.n)}));return Object.values(A).map(z=>({n:z.n,c:z.c,lg:z.lgs.slice(0,2).join(", "),m:z.m,y:+(z.y/z.m).toFixed(2),r:+(z.r/z.m).toFixed(2),f:z.fc?+(z.f/z.fc).toFixed(1):0,p:+(z.p/z.m).toFixed(2),g:+(z.g/z.m).toFixed(1),fi:z.fi,la:z.la}))}
+function rfAgg(q){const A={},nq=q?nrm(q):"",top={},now=Date.now();Object.keys(RF).forEach(k=>{const[id,y]=k.split("|");if(!top[id]||+y>top[id])top[id]=+y});
+Object.entries(RF).forEach(([k,v])=>{const[id,y]=k.split("|");if(+y!=top[id])return;let lt="0";Object.values(v.rows||{}).forEach(o=>{if(o.la>lt)lt=o.la});if(lt!="0"&&now-new Date(lt).getTime()>100*864e5)return;
+Object.entries(v.rows||{}).forEach(([n,o])=>{const[nm,c]=n.split(", "),key=nrm(nm).trim();const z=A[key]=A[key]||{n:nm,c:c||"",lgs:[],m:0,y:0,r:0,f:0,fc:0,p:0,g:0,fi:"9999",la:"0",ml:[]};if(!z.c&&c)z.c=c;z.m+=o.m;z.y+=o.y;z.r+=o.r;z.f+=o.f||0;z.fc+=o.fc||0;z.p+=o.p||0;z.g+=o.g||0;if(o.fi<z.fi)z.fi=o.fi;if(o.la>z.la)z.la=o.la;if(!z.lgs.includes(v.n))z.lgs.push(v.n);(o.ml||[]).forEach(x=>z.ml.push(x.concat([v.n])))})});
+/* "M. Turkmen" en "Mehmet Turkmen" zijn dezelfde scheidsrechter: afgekorte naam samenvoegen met de enige volledige naam met dezelfde voorletter en achternaam */
+Object.keys(A).forEach(k=>{const mm=k.match(/^([a-z])\.\s*(.+)$/);if(!mm)return;const c=Object.keys(A).filter(f=>f!=k&&!/^[a-z]\./.test(f)&&f[0]==mm[1]&&f.split(/\s+/).slice(-1)[0]==mm[2].split(/\s+/).slice(-1)[0]&&(!A[f].c||!A[k].c||A[f].c==A[k].c));if(c.length!=1)return;const z=A[c[0]],a=A[k];["m","y","r","f","fc","p","g"].forEach(t=>z[t]+=a[t]);if(a.fi<z.fi)z.fi=a.fi;if(a.la>z.la)z.la=a.la;a.lgs.forEach(l=>{if(!z.lgs.includes(l))z.lgs.push(l)});z.ml=z.ml.concat(a.ml);if(!z.c)z.c=a.c;delete A[k]});
+return Object.entries(A).filter(([key])=>!nq||key.includes(nq)).map(([key,z])=>{const seen={},ml=z.ml.filter(x=>seen[x[0]]?0:(seen[x[0]]=1)).sort((a,b)=>a[1]<b[1]?1:-1);return{key,n:z.n,c:z.c,lg:z.lgs.slice(0,2).join(", "),lgs:z.lgs,m:z.m,y:+(z.y/z.m).toFixed(2),r:+(z.r/z.m).toFixed(2),f:z.fc?+(z.f/z.fc).toFixed(1):0,p:+(z.p/z.m).toFixed(2),g:+(z.g/z.m).toFixed(1),fi:z.fi,la:z.la,ty:z.y,tr:z.r,tp:z.p,tg:z.g,ml}})}
 const rfStat=nm=>{const k=nrm(String(nm||"").split(",")[0]).trim();if(!k)return null;const a=rfAgg(String(nm).split(",")[0].trim()).filter(x=>nrm(x.n).trim()==k);return a[0]||null};
 function rfRows(){const rows=[];
 if(!API.on)["C. Brandt","M. Haas","T. Kovač","A. Moreau","S. Reyes","J. Okafor","L. Costa","N. Vidal"].forEach((n,i)=>{if(rfQ&&!nrm(n).includes(nrm(rfQ)))return;rows.push({n,c:"Demo",lg:"",m:8+Math.floor(r(n+"m")*8),y:+(3+r(n+"y")*2.5).toFixed(2),r:+(r(n+"r")*.3).toFixed(2),f:+(20+r(n+"f")*8).toFixed(1),p:+(.1+r(n+"p")*.4).toFixed(2),g:+(2+r(n+"g")*1.5).toFixed(1),fi:"2026-08-"+(10+i),la:"2026-11-"+(10+i)})});
@@ -1562,16 +1567,30 @@ const C=rfC(),tk=x=>C&&(String(x.c||"").toLowerCase()==C.toLowerCase()||C=="Turk
 const RFC={tr:"Turkey",en:"England",us:"USA",es:"Spain",de:"Germany",fr:"France",it:"Italy",pt:"Portugal",br:"Brazil",nl:"Netherlands"};
 function rfHome(){return TRU&&LANG=="tr"?"Turkey":RFC[LANG]||""}
 function rfC(){return rfCtyU!=null?rfCtyU:rfHome()}
+const RFW={tr:{m:"Maç",y:"Sarı",r:"Kırmızı",p:"Penaltı",g:"Gol",f:"Faul",pm:"maç başına",ls:"Yönettiği maçlar",lg:"Ligler",nm:"Maç listesi hazırlanıyor, biraz sonra tekrar bak.",ss:"Bu sezon",fr:"İlk maç",la:"Son maç"},
+en:{m:"Matches",y:"Yellow",r:"Red",p:"Penalties",g:"Goals",f:"Fouls",pm:"per match",ls:"Matches refereed",lg:"Competitions",nm:"Match list is being prepared, check back shortly.",ss:"This season",fr:"First match",la:"Last match"},
+nl:{m:"Wedstrijden",y:"Geel",r:"Rood",p:"Penalty's",g:"Goals",f:"Fouten",pm:"per wedstrijd",ls:"Gefloten wedstrijden",lg:"Competities",nm:"Wedstrijdlijst wordt voorbereid, kijk straks nog eens.",ss:"Dit seizoen",fr:"Eerste wedstrijd",la:"Laatste wedstrijd"},
+es:{m:"Partidos",y:"Amarillas",r:"Rojas",p:"Penaltis",g:"Goles",f:"Faltas",pm:"por partido",ls:"Partidos dirigidos",lg:"Competiciones",nm:"La lista de partidos se está preparando.",ss:"Esta temporada",fr:"Primer partido",la:"Último partido"},
+de:{m:"Spiele",y:"Gelb",r:"Rot",p:"Elfmeter",g:"Tore",f:"Fouls",pm:"pro Spiel",ls:"Geleitete Spiele",lg:"Wettbewerbe",nm:"Spielliste wird vorbereitet.",ss:"Diese Saison",fr:"Erstes Spiel",la:"Letztes Spiel"},
+fr:{m:"Matchs",y:"Jaunes",r:"Rouges",p:"Penalties",g:"Buts",f:"Fautes",pm:"par match",ls:"Matchs arbitrés",lg:"Compétitions",nm:"La liste des matchs est en préparation.",ss:"Cette saison",fr:"Premier match",la:"Dernier match"},
+it:{m:"Partite",y:"Gialli",r:"Rossi",p:"Rigori",g:"Gol",f:"Falli",pm:"a partita",ls:"Partite dirette",lg:"Competizioni",nm:"Elenco partite in preparazione.",ss:"Questa stagione",fr:"Prima partita",la:"Ultima partita"},
+pt:{m:"Jogos",y:"Amarelos",r:"Vermelhos",p:"Penáltis",g:"Golos",f:"Faltas",pm:"por jogo",ls:"Jogos apitados",lg:"Competições",nm:"A lista de jogos está a ser preparada.",ss:"Esta época",fr:"Primeiro jogo",la:"Último jogo"}};
+function openRef(key){const x=rfAgg("").find(z=>z.key==key);if(!x)return;const W=RFW[LANG]||RFW[String(LANG).slice(0,2)]||RFW.en;open=null;$("ov").hidden=false;
+const fd=d=>{const t=new Date(d);return isNaN(t)?esc(d):t.toLocaleDateString(LOC[LANG]||"en",{day:"numeric",month:"short",year:"numeric"})};
+const st=(v,l,sub)=>`<div class="rpst"><b>${v}</b><span>${l}</span>${sub?`<small>${sub}</small>`:""}</div>`;
+$("sh").innerHTML='<button class="x" data-x="1">✕</button>'+`<nt-x class="ntb"><div class="rph"><span class="rpi">${WSVG}</span><div><b>${flag(x.c)}${esc(x.n)}</b><div class="mut">${esc(x.lgs.map(t=>t.includes(" · ")?t.split(" · ").slice(1).join(" · "):t).join(", "))}</div><div class="mut">${W.ss}: ${fd(x.fi)} – ${fd(x.la)}</div></div></div>
+<div class="rpg">${st(x.m,W.m)}${st(x.ty,W.y,x.y+" "+W.pm)}${st(x.tr,W.r,x.r+" "+W.pm)}${st(x.tp,W.p,x.p+" "+W.pm)}${st(x.tg,W.g,x.g+" "+W.pm)}${st(x.f||"–",W.f,x.f?W.pm:"")}</div>
+<div class="k cvk2">${W.ls}${x.ml.length&&x.ml.length<x.m?` <span class="mut">(${x.ml.length}/${x.m})</span>`:""}</div>`+(x.ml.length?`<div class="rpl">${x.ml.map(z=>`<div class="rpr" data-rfm="${z[0]}" role="button"><span class="rpd">${fd(z[1])}<small>${esc(String(z[9]||"").split(" · ").slice(-1)[0])}</small></span><span class="rpt"><b>${esc(z[2])}</b> <i>${z[4]??"-"}-${z[5]??"-"}</i> <b>${esc(z[3])}</b></span><span class="rpc">${z[6]?`<em class="cy">${z[6]}</em>`:""}${z[7]?`<em class="cr">${z[7]}</em>`:""}</span></div>`).join("")}</div>`:`<div class="mut">${W.nm}</div>`)+`</nt-x>`}
 function refTable(){const e=$("rt");if(!e)return;const R0=rfRows(),cur=RFK.find(k=>k[0]==rfSort)||RFK[0];
 const HC=rfHome(),CC=rfC();const chips=(HC?`<div class="rfc"><button class="rs${CC?" on":""}" data-rc="1">${flag(HC)}${esc((()=>{try{return cN(HC)}catch(e){return HC}})())}</button><button class="rs${CC?"":" on"}" data-rc="0">Alle landen</button></div>`:"")+`<div class="rfc">${RFK.map(([k,l])=>`<button class="rs${rfSort==k?" on":""}" data-rs="${k}">${l}</button>`).join("")}</div>`;
-e.innerHTML=chips+(R0.length?`<div class="rfl">${R0.map((x,i)=>`<div class="rfr"><span class="rfk">${i+1}</span><div class="rfb"><b class="rfn1">${flag(x.c)}${esc(x.n)}</b><span class="rfs1">${esc([...new Set(String(x.lg||"").split(", ").map(t=>t.includes(" · ")?t.split(" · ").slice(1).join(" · "):t).filter(Boolean))].join(", ")||x.c||"")}</span><div class="rfx"><span><b>${x.y}</b> geel</span><span><b>${x.r}</b> rood</span><span><b>${x.f||"–"}</b> fouten</span><span><b>${x.p}</b> penalty's</span><span><b>${x.g}</b> doelp.</span></div></div><div class="rfv"><b>${x[rfSort]}</b><small>${cur[1]}</small></div></div>`).join("")}</div>`:`<div class="empty">${API.on?"Geen scheidsrechters gevonden. Kies een competitie en tik op Competitie laden, of probeer later opnieuw.":"Niets gevonden."}</div>`)}
+e.innerHTML=chips+(R0.length?`<div class="rfl">${R0.map((x,i)=>`<div class="rfr" data-rfo="${esc(x.key||"")}" role="button" tabindex="0"><span class="rfk">${i+1}</span><div class="rfb"><b class="rfn1">${flag(x.c)}${esc(x.n)}</b><span class="rfs1">${esc([...new Set(String(x.lg||"").split(", ").map(t=>t.includes(" · ")?t.split(" · ").slice(1).join(" · "):t).filter(Boolean))].join(", ")||x.c||"")}</span><div class="rfx"><span><b>${x.y}</b> geel</span><span><b>${x.r}</b> rood</span><span><b>${x.f||"–"}</b> fouten</span><span><b>${x.p}</b> penalty's</span><span><b>${x.g}</b> doelp.</span></div></div><div class="rfv"><b>${x[rfSort]}</b><small>${cur[1]}</small></div></div>`).join("")}</div>`:`<div class="empty">${API.on?"Geen scheidsrechters gevonden. Kies een competitie en tik op Competitie laden, of probeer later opnieuw.":"Niets gevonden."}</div>`)}
 let RFS=0;async function rfServer(){if(RFS||!API.on||API.key!="proxy")return;RFS=1;try{const x=await fetch(API.base+"/refs");if(!x.ok)throw 0;const a=await x.json();(Array.isArray(a)?a:[]).forEach(v=>{const k=v.id+"|"+v.s;if(!RF[k]&&v.rows)RF[k]={n:v.n,s:v.s,rows:v.rows,srv:1}});if(view=="ref"&&$("rt"))refTable()}catch(e){RFS=0}}
 function refDraw(){if(view!="ref")return;rfServer();const L=RFD.map(([n,id])=>[id,n,sea()]);if(API.on&&CATA)CATA.forEach(([c,a])=>a.forEach(x=>L.push([x.id,c+" · "+x.n,x.s])));
 $("main").innerHTML=`<div class="rfp"><div class="rfh"><span class="rfi">${WSVG}</span><div><h2>Scheidsrechters</h2><span class="mut">Statistieken per scheidsrechter</span></div></div><div class="rfq"><span aria-hidden="true">🔎</span><input type="text" id="rq" placeholder="Zoek scheidsrechter op naam…" value="${esc(rfQ)}" autocomplete="off" autocorrect="off" spellcheck="false"></div>${API.on?`<details class="rfd"><summary>Meer competities laden</summary><div class="rfdb"><select id="rfs" class="sel">${L.map(([id,n,y])=>`<option value="${id}|${y}"${rfSelV==id+"|"+y?" selected":""}>${esc(n)}</option>`).join("")}</select><button class="tab on" data-rl="1">Competitie laden</button> <span class="mut">${esc(rfMsg)}</span><p class="mut">Let op: het laden van een competitie kost ongeveer 1 aanvraag per 20 wedstrijden (een hele competitie meestal 20 tot 25). De gegevens blijven op dit apparaat bewaard.</p></div></details>`:'<p class="mut">Demo: voorbeeldscheidsrechters met verzonnen namen en cijfers.</p>'}<div id="rt"></div><p class="mut rfn">Cijfers zijn gemiddelden per wedstrijd.</p></div>`;refTable();if((TRU||LANG=="tr")&&API.on&&!rfAuto&&!Object.keys(RF).some(k=>k.startsWith("203|"))){rfAuto=1;rfSelV="203|"+sea();setTimeout(()=>{if(view=="ref")loadRefs()},50)}}
 async function loadRefs(){const[id,y0]=rfSelV.split("|"),sel=$("rfs"),name=sel?sel.options[sel.selectedIndex].text:id;if(rfMsg.startsWith("Laden"))return;rfMsg="Laden…";refDraw();
 try{const{r,s:y}=await apiS("/fixtures?league="+id+"&season={S}&status=FT",+y0),fx=r.filter(f=>f.fixture.referee).slice(0,420),o={};
-const proc=d=>{d.forEach(f=>{const n=f.fixture.referee;if(!n)return;const q=o[n]=o[n]||{m:0,y:0,r:0,f:0,fc:0,p:0,g:0,fi:"9999",la:"0"},dt=f.fixture.date.slice(0,10);q.m++;q.g+=(f.goals.home||0)+(f.goals.away||0);if(dt<q.fi)q.fi=dt;if(dt>q.la)q.la=dt;
-(f.events||[]).forEach(e=>{const dd=String(e.detail||"");if(e.type=="Card"){if(/second yellow|red/i.test(dd))q.r++;else if(/yellow/i.test(dd))q.y++}else if(e.type=="Goal"&&/^penalty/i.test(dd)||/missed penalty/i.test(dd))q.p++});
+const proc=d=>{d.forEach(f=>{const n=f.fixture.referee;if(!n)return;const q=o[n]=o[n]||{m:0,y:0,r:0,f:0,fc:0,p:0,g:0,fi:"9999",la:"0",ml:[]},dt=f.fixture.date.slice(0,10);q.m++;q.g+=(f.goals.home||0)+(f.goals.away||0);if(dt<q.fi)q.fi=dt;if(dt>q.la)q.la=dt;let my=0,mr=0,mp=0;
+(f.events||[]).forEach(e=>{const dd=String(e.detail||"");if(e.type=="Card"){if(/second yellow|red/i.test(dd)){q.r++;mr++}else if(/yellow/i.test(dd)){q.y++;my++}}else if(e.type=="Goal"&&/^penalty/i.test(dd)||/missed penalty/i.test(dd)){q.p++;mp++}});(q.ml=q.ml||[]).push([f.fixture.id,dt,f.teams.home.name,f.teams.away.name,f.goals.home,f.goals.away,my,mr,mp]);
 let fl=0,ok=false;(f.statistics||[]).forEach(z=>{const v=(z.statistics||[]).find(t=>t.type=="Fouls");if(v&&v.value!=null){fl+=+v.value||0;ok=true}});if(ok){q.f+=fl;q.fc++}})};
 const chunks=[];for(let i=0;i<fx.length;i+=20)chunks.push(fx.slice(i,i+20));let done=0;rfMsg="Laden… 0/"+fx.length;refDraw();
 const work=async()=>{while(chunks.length){const c=chunks.shift();let d=null;for(let t=0;t<2&&!d;t++){try{d=await api("/fixtures?ids="+c.map(f=>f.fixture.id).join("-"))}catch(e){}}if(d)proc(d);done+=c.length;rfMsg="Laden… "+Math.min(done,fx.length)+"/"+fx.length;refDraw()}};
@@ -1783,6 +1802,8 @@ if(x=g("[data-fpr]")){delete FP[x.dataset.fpr];favSave();favView();return}
 if(x=g("[data-fv]")){folT(x.dataset.fv);favView();return}
 if(x=g("[data-pid]")){openPlayerX({id:+x.dataset.pid,name:x.dataset.pn});return}
 if(x=g("[data-rs]")){rfSort=x.dataset.rs;refTable();return}
+if(x=g("[data-rfo]")){if(x.dataset.rfo)openRef(x.dataset.rfo);return}
+if(x=g("[data-rfm]")){openMatch(+x.dataset.rfm);return}
 if(x=g("[data-rc]")){rfCtyU=x.dataset.rc=="1"?rfHome():"";rfCty=rfCtyU;refTable();return}
 if(x=g("[data-sxr]")){const m1=M.find(z=>z.id==open);if(m1)sxEnsure(m1,1);return}if(x=g("[data-loe]")){LOE=!LOE;render();return}if(x=g("[data-lor]")){LO=[];loSave();render();return}if(x=g("[data-lom]")){const[i,d]=x.dataset.lom.split("§").map(Number),j=i+d,a=KSC.slice();if(j>=0&&j<a.length){[a[i],a[j]]=[a[j],a[i]];LO=a.concat(LO.filter(l=>!a.includes(l)));loSave();render()}return}
 if(x=g("[data-rl]")){loadRefs();return}if(x=g("[data-rfn]")){const n=x.dataset.rfn,cx=document.querySelector("#sh [data-x]");BK=null;if(cx)cx.click();rfQ=n;const nv=document.querySelector("#nav [data-v=ref]");if(nv)nv.click();return}
@@ -2279,6 +2300,32 @@ html .lc>.lh .fs.on{color:#e0a800!important}
 .r2 .ms{font-size:16px;color:color-mix(in srgb,var(--mut) 70%,transparent);min-height:30px}
 .r2 .ms.on{color:#e0a800}
 @media(max-width:520px){.r2,.r2.lv{grid-template-columns:44px 1fr 48px 1fr 28px}.r2 .nm{font-size:14px;line-height:1.2}}
+
+/* Hakem profili */
+.rfr{cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,.05)}
+.rfr:active{background:color-mix(in srgb,var(--pitch) 8%,transparent)}
+.rph{display:flex;gap:12px;align-items:center;margin:4px 0 14px}
+.rph>div>b{font-size:18px;font-weight:700;display:flex;align-items:center;gap:6px}
+.rpi{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--pitch) 14%,transparent);color:var(--pitch);flex:none}
+.rpi svg{width:26px;height:26px}
+.rpg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 6px}
+.rpst{display:flex;flex-direction:column;align-items:center;padding:10px 4px;border-radius:14px;background:color-mix(in srgb,var(--line) 38%,transparent)}
+.rpst b{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.rpst span{font-size:11.5px;font-weight:600;color:var(--mut)}
+.rpst small{font-size:10.5px;color:var(--mut);margin-top:1px}
+.rpl{display:flex;flex-direction:column;border-radius:14px;border:1px solid color-mix(in srgb,var(--line) 65%,transparent);overflow:hidden}
+.rpr{display:grid;grid-template-columns:78px 1fr auto;gap:8px;align-items:center;padding:9px 10px;border-top:1px solid color-mix(in srgb,var(--line) 50%,transparent);cursor:pointer;font-size:13px}
+.rpr:first-child{border-top:0}
+.rpr:active{background:color-mix(in srgb,var(--pitch) 8%,transparent)}
+.rpd{font-size:11.5px;color:var(--mut);line-height:1.25}
+.rpd small{display:block;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rpt{min-width:0;line-height:1.3}
+.rpt b{font-weight:600}
+.rpt i{font-style:normal;font-weight:700;padding:1px 6px;border-radius:6px;background:color-mix(in srgb,var(--line) 55%,transparent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rpc{display:flex;gap:4px}
+.rpc em{font-style:normal;font-size:11px;font-weight:700;min-width:18px;height:22px;padding:0 4px;border-radius:4px;display:grid;place-items:center}
+.rpc .cy{background:#facc15;color:#3b2f00}
+.rpc .cr{background:#e11d48;color:#fff}
 </style><script>
 /* v132: Scout – jonge talenten t/m 21 jaar, berekend op de server uit echte seizoensstatistieken */
 const SCT={tr:{k:"SCOUT",h:"Genç yetenekler",p:"Büyük liglerde bu sezon forma giyen 21 yaş ve altı oyuncular. Puan; maç reytingi, süre, gol+asist ve yaşa göre hesaplanır.",all:"Tümü",u19:"U19",u21:"U21",pos:{"":"Hepsi",Attacker:"Forvet",Midfielder:"Orta saha",Defender:"Defans",Goalkeeper:"Kaleci"},age:"yaş",min:"dk",wait:"Scout listesi hazırlanıyor. İlk liste birkaç saat içinde dolar.",err:"Liste yüklenemedi.",upd:"Güncelleme",lg:"Tüm ligler"},
