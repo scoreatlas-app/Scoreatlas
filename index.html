@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl" translate="no" data-theme="light"><head><meta name="sa-build" content="2026-12-07-01"><meta name="sa-version" content="v115"><meta charset="utf-8"><link rel="canonical" href="https://scoreatlas.org/"><script>const VCFX={"çorum city stadium":"Çorum","corum city stadium":"Çorum"};function vcFix(v){v=v||{};return VCFX[(v.name||"").toLowerCase()]||v.city||""}
+<html lang="nl" translate="no" data-theme="light"><head><meta name="sa-build" content="2026-12-07-02"><meta name="sa-version" content="v115"><meta charset="utf-8"><link rel="canonical" href="https://scoreatlas.org/"><script>const VCFX={"çorum city stadium":"Çorum","corum city stadium":"Çorum"};function vcFix(v){v=v||{};return VCFX[(v.name||"").toLowerCase()]||v.city||""}
 try{if(location.protocol=="http:"&&/(^|\.)scoreatlas\.org$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)}catch(e){}</script>
 <link rel="preconnect" href="https://api.scoreatlas.org" crossorigin><script>try{window.__fx0=fetch("https://api.scoreatlas.org/fixtures?date="+new Date().toLocaleDateString("sv-SE")).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}catch(e){}</script><link rel="preconnect" href="https://media.api-sports.io"><link rel="dns-prefetch" href="https://en.wikipedia.org"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ScoreAtlas · Live Football Scores</title>
@@ -1151,6 +1151,13 @@ if(cur)g+=`<line x1="${x(cur)}" x2="${x(cur)}" y1="${Y0-H-4}" y2="${Y0+H}" strok
 const cr=(u,n,y)=>u?`<image href="${esc(u)}" x="5" y="${y}" width="22" height="22" preserveAspectRatio="xMidYMid meet"/>`:`<circle cx="16" cy="${y+11}" r="10" fill="currentColor" fill-opacity=".15"/><text x="16" y="${y+15}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${esc((n||"?").slice(0,1).toUpperCase())}</text>`;
 g+=cr(m.hl,m.h,Y0-H+4)+cr(m.al,m.a,Y0+4);
 return`<div class="mom"><svg viewBox="0 -12 360 ${Y0+H+30}" width="100%" role="img" aria-label="${esc(m.h)} - ${esc(m.a)}">${g}</svg><div class="mut mc">Gebeurtenissen per team (doelpunten, kaarten, wissels)</div></div>`}
+// Maçın oyuncusu: hoogste API-rating na het eindsignaal
+const POTD={tr:"Maçın Oyuncusu",nl:"Man van de wedstrijd",en:"Player of the match",de:"Spieler des Spiels",es:"Jugador del partido",fr:"Homme du match",it:"Migliore in campo",pt:"Melhor em campo",br:"Melhor em campo"};
+const POTS={tr:["gol","asist","şut"],nl:["goal","assist","schoten"],en:["goal","assist","shots"]};
+function potmHTML(m){if(m.st!="ft"||!m.pl)return"";let b=null,bt=0;[0,1].forEach(i=>(m.pl[i]||[]).forEach(p=>{const r=+p.fm;if(r&&(!b||r>+b.fm||(r==+b.fm&&(p.gl||0)>(b.gl||0)))){b=p;bt=i}}));if(!b)return"";
+const t=bt?m.a:m.h,u=bt?m.al:m.hl,S=POTS[LANG]||POTS.en,r=+b.fm,ast=(m.ev||[]).filter(e=>e.type=="Goal"&&e.assist&&e.assist.id==b.id).length;
+const st=[b.gl?`⚽ ${b.gl} ${S[0]}`:"",ast?`🅰️ ${ast} ${S[1]}`:"",b.sh?`🎯 ${b.sh} ${S[2]}`:"",b.mn?`⏱ ${b.mn}′`:""].filter(Boolean).join(" · ");
+return`<nt-x><div class="potm" data-pid="${b.id}" data-pn="${esc(b.n)}"><div class="potr"><i>★</i><b>${r.toFixed(1)}</b></div>${ph(b.id,b.n,52)}<div class="potx"><small>${esc(POTD[LANG]||POTD.en)}</small><b>${esc(b.n)}</b><em>${u?`<img src="${esc(u)}" alt="">`:""}${esc(t)}</em>${st?`<span>${st}</span>`:""}</div></div></nt-x>`}
 function tlHTML(m){if(!m.ev)return'<div class="empty">Laden…</div>';
 const E=m.ev.filter(e=>!/shootout/i.test(e.comments||"")).slice().sort((a,b)=>(a.time.elapsed-b.time.elapsed)||((a.time.extra||0)-(b.time.extra||0)));
 const live=m.st=="live",fin=m.st=="ft",mk=(t,c,x)=>`<div class="mk"><b class="${c||""}">${t}${x?`<span class="hsc">${x}</span>`:""}</b></div>`,hx=c=>{const h=m.ht1||c;return h[0]+" - "+h[1]};
@@ -1168,7 +1175,7 @@ const cell=sd==0?`${top?`<div class="s">${top}</div>`:""}<div class="n">${l1} ${
 o+=`<div class="ev${g}${sb?" sb":""}"><div class="l">${sd==0?cell:""}</div><div class="m">${evMin(e)}</div><div class="r">${sd==1?cell:""}</div></div>`});
 if(!ht&&(fin||(live&&(m.min>45||m.ss=="HT"))))o+=mk("Rust",0,hx(sc));
 if(fin)o+=mk("Einde");else if(live)o+=mk("● "+mLab(m),"live");
-const nn=E.some(e=>(e.type=="Goal"||e.type=="Card")&&!(e.player||{}).name);return hlHTML(m)+tvHTML(m)+(nsb?`<div class="sbt"><button class="tab" data-sbt="1">🔄 Wissels tonen (${nsb})</button></div>`:"")+`<div class="tl${nsb?" nosub":""}">${o}</div>`+momHTML(m)+(nn?'<div class="mut" style="text-align:center;margin-top:10px">Voor deze competitie geeft de databron geen spelersnamen, wissels of VAR door.</div>':"")}
+const nn=E.some(e=>(e.type=="Goal"||e.type=="Card")&&!(e.player||{}).name);return potmHTML(m)+hlHTML(m)+momHTML(m)+infoHTML(m)+tvHTML(m)+(nsb?`<div class="sbt"><button class="tab" data-sbt="1">🔄 Wissels tonen (${nsb})</button></div>`:"")+`<div class="tl${nsb?" nosub":""}">${o}</div>`+(nn?'<div class="mut" style="text-align:center;margin-top:10px">Voor deze competitie geeft de databron geen spelersnamen, wissels of VAR door.</div>':"")}
 const SBL=()=>({nl:["IN","UIT"],en:["IN","OUT"],us:["IN","OUT"],tr:["GİREN","ÇIKAN"],es:["ENTRA","SALE"],la:["ENTRA","SALE"],de:["REIN","RAUS"],fr:["ENTRE","SORT"],it:["ENTRA","ESCE"],pt:["ENTRA","SAI"],br:["ENTRA","SAI"],zh:["上","下"],ja:["IN","OUT"],ko:["IN","OUT"]})[LANG]||["IN","UIT"];
 function PLK(p){const n=(p||{}).name||"";return p&&p.id&&n?`<span class="pl" data-pid="${p.id}" data-pn="${esc(n)}">${esc(n)}</span>`:esc(n)}
 function evSum(m){if(!m.ev||!m.ev.length)return"";const g=[[],[]];m.ev.filter(e=>e.type=="Goal"&&!/missed|shootout/i.test((e.detail||"")+(e.comments||""))).sort((a,b)=>a.time.elapsed-b.time.elapsed).forEach(e=>{g[evSide(m,e)].push(PLK(e.player)+" "+evMin(e)+(/own/i.test(e.detail||"")?" (OG)":""))});if(!g[0].length&&!g[1].length)return"";return`<div class="evs"><div>${g[0].map(x=>"⚽ "+x).join("<br>")}</div><div>${g[1].map(x=>"⚽ "+x).join("<br>")}</div></div>`}
@@ -1724,7 +1731,7 @@ else if(tt=="opst"){const lu=m.api?(m.lu||[]):[m.h,m.a].map(n=>({team:{name:n},c
 let lu2=lu,pb=0;if(m.api&&!lu.length&&m.st=="ns"){const a=probXI(m,"h"),c=probXI(m,"a");if(a&&c){lu2=[a,c];pb=1}}
 b=pitchOK(m,lu2)?(pb?'<div class="prb"><b>📋 Waarschijnlijke opstelling · niet officieel</b><span>Dit is niet de officiële opstelling, maar een inschatting op basis van de laatste wedstrijden van beide teams. De officiële opstelling verschijnt hier automatisch, meestal ongeveer een uur voor de aftrap.</span><button class="lub" data-lu="1">↻ Nu controleren</button></div>':"")+pitchHTML(m,lu2,pb):lu.length?lu.map(t=>`<div class="k">${t.team.name} · ${t.formation||"–"} · trainer ${(t.coach||{}).name||"–"}</div>`+t.startXI.map(x=>`<div class="t"><span>${x.player.number||""} ${x.player.name}</span><span class="mut">${x.player.pos||""}</span></div>`).join("")).join("")+(m.api?"":'<p class="mut">Voorbeeldopstelling (demo).</p>'):`<div class="empty">${m.api&&m.st=="ns"&&!m.pxd?"Verwachte opstelling laden…":m.api&&m.st=="ns"?"Er is nog geen opstelling. De verwachte opstelling is niet beschikbaar omdat er geen eerdere opstellingen van deze teams zijn gevonden. De officiële opstelling komt meestal ongeveer een uur voor de aftrap.":"De opstelling komt meestal ongeveer een uur voor de aftrap beschikbaar."}</div>`}
 else if(tt=="anl")b=anlHTML(m);
-else if(tt=="ev")b=m.api?(m.st=="ns"?`${infoHTML(m)}`+tlHTML(m):tlHTML(m)+`${infoHTML(m)}`):'<div class="empty">Nog geen gebeurtenissen</div>';
+else if(tt=="ev")b=m.api?(m.st=="ns"?`${infoHTML(m)}`+tlHTML(m):tlHTML(m)):'<div class="empty">Nog geen gebeurtenissen</div>';
 else if(tt=="odds")b=oddsHTML(m); else if(tt=="chat")b=chatTab(m);
 else if(tt=="ai")b=aiBox();
 else if(tt=="stat"&&m.api){const x=m.sx;b=x?sxHTML(m,x):m.st=="ns"?'<div class="empty">Statistieken verschijnen zodra de wedstrijd bezig is.</div>':m.sxf||!m.sxl?'<div class="skl"></div><div class="skl"></div><div class="skl"></div><div class="skl"></div>':'<div class="empty">Statistieken worden geladen…<br><button class="tab on" data-sxr="1" style="margin-top:12px">↻ Vernieuwen</button></div>'}
@@ -2153,6 +2160,42 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 .sh .tcf .tab.on{background:color-mix(in srgb,var(--tx) 10%,transparent)!important;border-color:transparent!important;color:var(--tx)!important;font-weight:800}
 [data-club] .sh .tcf .tab.on{background:color-mix(in srgb,var(--k1) 14%,transparent)!important;color:var(--k1)!important}
 .sh .ph{margin:2px 0 4px}
+
+/* ---- wedstrijdpagina: rustiger en kleiner (2026-12-07) ---- */
+.potm{display:flex;align-items:center;gap:12px;margin:10px 12px;padding:10px 12px;border-radius:16px;background:linear-gradient(120deg,#0b1736,#123a8a);color:#fff;cursor:pointer;box-shadow:0 4px 14px rgba(18,58,138,.25)}
+.potm .potr{flex:none;width:50px;text-align:center;border-right:1px solid rgba(255,255,255,.18);padding-right:10px}
+.potm .potr i{display:block;font-style:normal;color:#fbbf24;font-size:15px;line-height:1}
+.potm .potr b{display:block;font-size:20px;font-weight:800;line-height:1.15}
+.potm img,.potm .phx{border-radius:50%;background:#fff;flex:none}
+.potm .potx{min-width:0;flex:1}
+.potm small{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fbbf24}
+.potm .potx>b{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.potm em{display:flex;align-items:center;gap:5px;font-style:normal;font-size:12px;opacity:.85}
+.potm em img{width:15px;height:15px;background:none}
+.potm span{display:block;font-size:11.5px;opacity:.8;margin-top:2px}
+@media (max-width:760px){
+.sh .hero{padding:8px 12px 10px!important;padding-top:calc(8px + env(safe-area-inset-top,0px))!important}
+.sh .cr{width:40px!important;height:40px!important;padding:4px!important}
+.sh .ht b{font-size:13px!important;font-weight:700!important}
+.sh .big{font-size:30px!important}
+.sh .tbs .tt2{font-size:13px!important;padding:8px 9px!important;font-weight:600!important}
+.sh .tl .ev .n{font-size:13px!important;font-weight:600!important}
+.sh .tl .ev.g .n{font-size:13.5px!important;font-weight:700!important}
+.sh .tl .ev .s{font-size:11px!important}
+.sh .tl .ev .m{font-size:11px!important;padding:1px 7px!important;min-width:34px!important}
+.sh .tl .ev.g .l:not(:empty),.sh .tl .ev.g .r:not(:empty){padding:5px 9px!important;border-radius:11px!important;box-shadow:0 2px 8px rgba(16,24,40,.06)!important}
+.sh .tl .ev.g .l>.s:first-child,.sh .tl .ev.g .r>.s:first-child{font-size:10.5px!important;padding:0 7px!important;margin-bottom:2px!important}
+.sh .tl .mk b{font-size:11px!important;padding:3px 10px!important}
+.info{grid-template-columns:1fr!important;gap:6px!important;margin:10px 12px!important}
+.info .it{padding:8px 10px!important;gap:8px!important;border-radius:12px!important;box-shadow:none!important;grid-column:auto!important}
+.info .it[data-tt],.info .it[data-rfn]{grid-column:1/-1!important}
+.info .it:before{width:3px!important}
+.info .it>i{width:30px!important;height:30px!important;border-radius:9px!important;font-size:15px!important;box-shadow:none!important}
+.info .it small{font-size:9.5px!important;letter-spacing:.06em!important;margin-bottom:1px!important}
+.info .it b{font-size:13px!important;font-weight:650!important}
+.info .it em{font-size:11px!important;margin-top:3px!important;gap:4px!important}
+.info .it em .ch{padding:1px 7px!important}
+}
 </style><script>
 /* v132: Scout – jonge talenten t/m 21 jaar, berekend op de server uit echte seizoensstatistieken */
 const SCT={tr:{k:"SCOUT",h:"Genç yetenekler",p:"Büyük liglerde bu sezon forma giyen 21 yaş ve altı oyuncular. Puan; maç reytingi, süre, gol+asist ve yaşa göre hesaplanır.",all:"Tümü",u19:"U19",u21:"U21",pos:{"":"Hepsi",Attacker:"Forvet",Midfielder:"Orta saha",Defender:"Defans",Goalkeeper:"Kaleci"},age:"yaş",min:"dk",wait:"Scout listesi hazırlanıyor. İlk liste birkaç saat içinde dolar.",err:"Liste yüklenemedi.",upd:"Güncelleme",lg:"Tüm ligler"},
