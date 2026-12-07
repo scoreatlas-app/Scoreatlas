@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl" translate="no" data-theme="light"><head><meta name="sa-build" content="2026-12-07-16"><meta name="sa-version" content="v115"><meta charset="utf-8"><link rel="canonical" href="https://scoreatlas.org/"><script>const VCFX={"çorum city stadium":"Çorum","corum city stadium":"Çorum"};function vcFix(v){v=v||{};return VCFX[(v.name||"").toLowerCase()]||v.city||""}
+<html lang="nl" translate="no" data-theme="light"><head><meta name="sa-build" content="2026-12-07-17"><meta name="sa-version" content="v115"><meta charset="utf-8"><link rel="canonical" href="https://scoreatlas.org/"><script>const VCFX={"çorum city stadium":"Çorum","corum city stadium":"Çorum"};function vcFix(v){v=v||{};return VCFX[(v.name||"").toLowerCase()]||v.city||""}
 try{if(location.protocol=="http:"&&/(^|\.)scoreatlas\.org$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)}catch(e){}</script>
 <link rel="preconnect" href="https://api.scoreatlas.org" crossorigin><script>try{window.__fx0=fetch("https://api.scoreatlas.org/fixtures?date="+new Date().toLocaleDateString("sv-SE")).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}catch(e){}</script><link rel="preconnect" href="https://media.api-sports.io"><link rel="dns-prefetch" href="https://en.wikipedia.org"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ScoreAtlas · Live Football Scores</title>
@@ -2071,7 +2071,10 @@ fin.forEach(f=>{const a=nwGet(f.fixture.id+":"+LANG);if(a){a.d=d;out.push(a)}})}
 NWS={t:Date.now(),l:LANG,list:out}}catch(e){NWS={t:Date.now(),l:LANG,list:[],err:1}}NWBUSY=0;if(view=="news")newsDraw()}
 let NWP=null;async function nwPosts(){try{const r=await fetch((typeof pxBase=="function"?pxBase():"https://api.scoreatlas.org")+"/news");if(r.ok){const j=await r.json();NWP=Array.isArray(j)?j:[];if(view=="news")newsDraw()}}catch(e){}}
 const nwPL=()=>{const L=typeof LANG=="string"?LANG:"en",l2=L=="us"?"en":L=="la"?"es":L;const own=new Set((NWP||[]).map(x=>x.l));return (NWP||[]).filter(x=>(x.l=="all"||x.l==l2||(x.l=="en"&&!["tr","nl","es","de"].includes(l2)))&&Date.now()-x.ts<30*864e5&&(x.lg=="gen"||NWF=="all"||x.lg==NWF||(x.lg=="tr"&&(NWF=="sl"||NWF=="tk"))))};
-function nwBody(t){const inl=x=>x.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");let first=true;return String(t).replace(/^\s*(Başlık|Metin)\s*:\s*/i,"").split(/\n\s*\n/).map(p=>{p=p.trim();if(!p)return"";const L=p.split("\n");
+const NWYT=/(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?[^\s]*?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})[^\s]*/i,NWXT=/(?:https?:\/\/)?(?:www\.|mobile\.)?(?:x|twitter)\.com\/\w+\/status\/(\d{5,25})[^\s]*/i;
+function nwEmb(p){let m=p.match(NWYT);if(m)return{t:p.replace(m[0],"").trim(),h:`<div class="nwv"><iframe src="https://www.youtube-nocookie.com/embed/${m[1]}?rel=0&playsinline=1" title="Video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>`};
+m=p.match(NWXT);if(m)return{t:p.replace(m[0],"").trim(),h:`<div class="nwx"><iframe src="https://platform.twitter.com/embed/Tweet.html?id=${m[1]}&theme=${document.documentElement.dataset.theme=="dark"?"dark":"light"}&dnt=true&lang=${({us:"en",br:"pt",la:"es"})[LANG]||LANG||"tr"}" title="Post" loading="lazy" scrolling="no"></iframe><a class="nwxl" href="https://x.com/i/status/${m[1]}" target="_blank" rel="noopener">𝕏 ↗</a></div>`};return null}
+function nwBody(t){const inl=x=>x.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");let first=true;return String(t).replace(/^\s*(Başlık|Metin)\s*:\s*/i,"").split(/\n\s*\n/).map(p=>{p=p.trim();if(!p)return"";const E=nwEmb(p);if(E){const tx=E.t.replace(/[:：]\s*$/,"");return(tx?"<p>"+inl(esc(tx)).replace(/\n/g,"<br>")+"</p>":"")+E.h}const L=p.split("\n");
 if(/^#{1,3}\s/.test(p))return"<h4 class=\"nwh\">"+inl(esc(p.replace(/^#{1,3}\s*/,"")))+"</h4>";
 if(L.every(l=>/^\s*([-•✅▪️●]|\d+[.)])\s+/.test(l)))return"<ul class=\"nwul\">"+L.map(l=>"<li>"+inl(esc(l.replace(/^\s*([-•✅▪️●]|\d+[.)])\s+/,"")))+"</li>").join("")+"</ul>";
 if(/^[>"“]/.test(p))return"<blockquote class=\"nwq\">"+inl(esc(p.replace(/^>\s*/,"")))+"</blockquote>";
@@ -2376,6 +2379,12 @@ html .lc>.lh .fs.on{color:#e0a800!important}
 :root[data-theme="dark"] .qd small{color:var(--mut)}
 :root[data-theme="dark"] .ql{color:color-mix(in srgb,var(--tx) 80%,transparent)}
 :root[data-theme="dark"] .qg[open] summary,:root[data-theme="dark"] .qg[open]>summary{border-bottom-color:color-mix(in srgb,var(--line) 60%,transparent)!important}
+
+.nwv{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;margin:10px 0 14px}
+.nwv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.nwx{position:relative;margin:10px 0 14px;border-radius:14px;overflow:hidden;max-width:560px}
+.nwx iframe{display:block;width:100%;height:620px;border:0;background:transparent}
+.nwxl{position:absolute;right:8px;bottom:8px;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;text-decoration:none}
 </style><script>
 /* v132: Scout – jonge talenten t/m 21 jaar, berekend op de server uit echte seizoensstatistieken */
 const SCT={tr:{k:"SCOUT",h:"Genç yetenekler",p:"Büyük liglerde bu sezon forma giyen 21 yaş ve altı oyuncular. Puan; maç reytingi, süre, gol+asist ve yaşa göre hesaplanır.",all:"Tümü",u19:"U19",u21:"U21",pos:{"":"Hepsi",Attacker:"Forvet",Midfielder:"Orta saha",Defender:"Defans",Goalkeeper:"Kaleci"},age:"yaş",min:"dk",wait:"Scout listesi hazırlanıyor. İlk liste birkaç saat içinde dolar.",err:"Liste yüklenemedi.",upd:"Güncelleme",lg:"Tüm ligler"},
