@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl" translate="no" data-theme="light"><head><meta name="sa-build" content="2026-12-08-16"><meta name="sa-version" content="v115"><meta charset="utf-8"><link rel="canonical" href="https://scoreatlas.org/"><script>const VCFX={"çorum city stadium":"Çorum","corum city stadium":"Çorum"};function vcFix(v){v=v||{};return VCFX[(v.name||"").toLowerCase()]||v.city||""}
+<html lang="nl" translate="no" data-theme="light"><head><meta name="sa-build" content="2026-12-08-17"><meta name="sa-version" content="v115"><meta charset="utf-8"><link rel="canonical" href="https://scoreatlas.org/"><script>const VCFX={"çorum city stadium":"Çorum","corum city stadium":"Çorum"};function vcFix(v){v=v||{};return VCFX[(v.name||"").toLowerCase()]||v.city||""}
 try{if(location.protocol=="http:"&&/(^|\.)scoreatlas\.org$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)}catch(e){}</script>
 <link rel="preconnect" href="https://api.scoreatlas.org" crossorigin><script>try{window.__fx0=fetch("https://api.scoreatlas.org/fixtures?date="+new Date().toLocaleDateString("sv-SE")).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}catch(e){}</script><link rel="preconnect" href="https://media.api-sports.io"><link rel="dns-prefetch" href="https://en.wikipedia.org"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ScoreAtlas · Live Football Scores</title>
@@ -1336,6 +1336,13 @@ else if(d.cppop){const p=CPP[+d.cppop];CPX.busy.a=CPX.busy.b=1;CPX.a=CPX.b=null;
 document.addEventListener("change",async e=>{const t=e.target;if(!t.dataset||!t.dataset.cps||view!="cmp")return;CPX.s=+t.value;const a=CPX.a&&CPX.a.id,b=CPX.b&&CPX.b.id;if(a)await cpSet("a",a);if(b)await cpSet("b",b);cpView()});
 setTimeout(()=>{try{const q=new URLSearchParams(location.search),c=q.get("cmp");if(!c)return;const[a,b]=c.split("-").map(Number);if(q.get("cs"))CPX.s=+q.get("cs");view="cmp";render();if(a)cpSet("a",a);if(b)cpSet("b",b)}catch(e){}},600);
 
+
+/* Geri-knop bovenaan elke menupagina → terug naar de wedstrijden */
+(function(){const L=()=>({tr:"Maçlar",nl:"Wedstrijden",de:"Spiele",es:"Partidos",fr:"Matchs",pt:"Jogos",it:"Partite"})[LANG]||"Matches";
+const add=()=>{const m=$("main");if(!m||view=="wed")return;const f=m.firstElementChild;if(f&&f.classList.contains("bkm"))return;const b=document.createElement("button");b.className="bkm";b.type="button";b.dataset.bkm="1";b.innerHTML="‹ "+L();m.insertBefore(b,m.firstChild)};
+try{new MutationObserver(add).observe($("main"),{childList:true})}catch(e){}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-bkm]");if(!b)return;e.preventDefault();view="wed";try{history.replaceState(null,"",location.pathname+location.search.replace(/([?&])cmp=[^&]*&?|([?&])cs=[^&]*&?/g,"$1").replace(/[?&]$/,""))}catch(x){}render();scrollTo(0,0)});})();
+
 const HML=()=>({tr:["Şampiyonluk","İkincilik","Üçüncülük","Final"],nl:["Titels","Tweede plaats","Derde plaats","Finale"],de:["Titel","Zweiter","Dritter","Finale"],es:["Títulos","Subcampeón","Tercero","Final"],fr:["Titres","Deuxième","Troisième","Finale"]})[LANG]||["Titles","Runner-up","Third","Final"];
 const HVW={tr:{h0:"Tarihçe",s0:"Süper Lig ve Avrupa'nın büyük ligleri: şampiyonlar, ikinciler, üçüncüler",src:"Kaynak: Wikipedia",h:"Süper Lig Tarihçesi",s:"1959'dan bugüne şampiyonlar, ikinciler, üçüncüler ve gol kralları",c:"Kulüpler",y:"Sezonlar",g:"Gol kralları",cl:"Kulüp",tap:"Yıllar için bir kulübe dokun"},nl:{h0:"Geschiedenis",s0:"Süper Lig en de grote Europese competities: kampioenen, nummers twee en drie",src:"Bron: Wikipedia",h:"Süper Lig-geschiedenis",s:"Kampioenen, nummers twee en drie en topscorers sinds 1959",c:"Clubs",y:"Seizoenen",g:"Topscorers",cl:"Club",tap:"Tik op een club voor de jaren"},en:{h0:"History",s0:"Süper Lig and Europe's top leagues: champions, runners-up, third places",src:"Source: Wikipedia",h:"Süper Lig history",s:"Champions, runners-up, third places and top scorers since 1959",c:"Clubs",y:"Seasons",g:"Top scorers",cl:"Club",tap:"Tap a club to see the years"},de:{h0:"Geschichte",s0:"Süper Lig und Europas Topligen: Meister, Zweite, Dritte",src:"Quelle: Wikipedia",h:"Süper-Lig-Geschichte",s:"Meister, Zweite, Dritte und Torschützenkönige seit 1959",c:"Vereine",y:"Saisons",g:"Torschützenkönige",cl:"Verein",tap:"Tippe auf einen Verein für die Jahre"}};
 let HVT="c",HVO="",HVL="tr";
@@ -2585,6 +2592,9 @@ html .thy.th1 span,html .thy.th2 span,html .thy.th3 span,html:not([data-theme=da
 
 .tmv .ttb{position:sticky;top:0;z-index:4}
 .tmv .ph.tmh{padding-top:10px}
+
+.bkm{display:inline-flex;align-items:center;gap:4px;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);background:color-mix(in srgb,var(--card) 70%,transparent);color:var(--tx);border-radius:999px;padding:6px 14px 6px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;margin:2px 0 10px}
+.bkm:active{transform:scale(.97)}
 </style><script>
 /* v132: Scout – jonge talenten t/m 21 jaar, berekend op de server uit echte seizoensstatistieken */
 const SCT={tr:{k:"SCOUT",h:"Genç yetenekler",p:"Büyük liglerde bu sezon forma giyen 21 yaş ve altı oyuncular. Puan; maç reytingi, süre, gol+asist ve yaşa göre hesaplanır.",all:"Tümü",u19:"U19",u21:"U21",pos:{"":"Hepsi",Attacker:"Forvet",Midfielder:"Orta saha",Defender:"Defans",Goalkeeper:"Kaleci"},age:"yaş",min:"dk",wait:"Scout listesi hazırlanıyor. İlk liste birkaç saat içinde dolar.",err:"Liste yüklenemedi.",upd:"Güncelleme",lg:"Tüm ligler"},
