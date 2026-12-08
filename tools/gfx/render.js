@@ -2,7 +2,12 @@
 // data = antwoord van https://api.scoreatlas.org/pub/gfx?t=b|r&d=YYYY-MM-DD
 const fs = require("fs"), path = require("path");
 let pw; try { pw = require("playwright"); } catch (e) { pw = require("/opt/npm-tools/node_modules/playwright"); }
-const [, , inp, out] = process.argv; const D = JSON.parse(fs.readFileSync(inp, "utf8"));
+const [, , inp, out] = process.argv; const RAW = fs.readFileSync(inp, "utf8").replace(/```[a-z]*/g, "").trim();
+// invoer: JSON, of de tekstvorm van /pub/gfx/{b|r}/DATUM.txt ("N=.. LO=.. T=.. D=.." + "G|naam" + "M|tijd|thuis|uit|gh|ga|pen|tr")
+const D = RAW.startsWith("{") ? JSON.parse(RAW) : (() => { const o = { groups: [] }; let g = null; RAW.split(/\r?\n/).forEach(l => { l = l.trim(); if (!l) return;
+  if (/^N=/.test(l)) { const kv = Object.fromEntries(l.split(/\s*\|\s*|\s+/).map(x => x.split("="))); o.n = +kv.N; o.lo = +kv.LO; o.t = kv.T; o.d = kv.D; return; }
+  const p = l.split("|").map(x => x.trim()); if (p[0] === "G") { g = { n: p[1], m: [] }; o.groups.push(g); } else if (p[0] === "M" && g) g.m.push({ t: p[1], h: p[2], a: p[3], gh: p[4] === "-" ? null : +p[4], ga: p[5] === "-" ? null : +p[5], pen: p[6] === "-" ? "" : p[6], tr: p[7] === "1" ? 1 : 0 }); });
+  const c = o.groups.reduce((a, g) => a + g.m.length, 0); if (o.n != null && c !== o.n) { console.error("aantal klopt niet: " + c + " != " + o.n); process.exit(4); } return o; })();
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const AY = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"], GN = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
 const dt = new Date(D.d + "T12:00:00Z"), dlab = dt.getUTCDate() + " " + AY[dt.getUTCMonth()] + " " + GN[dt.getUTCDay()];
