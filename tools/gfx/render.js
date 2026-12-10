@@ -40,7 +40,7 @@ const html = `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><style>
 .nt{text-align:center;color:#cfe9d8;font-size:23px;font-weight:700;padding-top:6px}
 .ft{position:absolute;bottom:40px;left:56px;right:56px;display:flex;justify-content:space-between;align-items:center;color:#cfe9d8;font-weight:700;font-size:23px}.ft .u{background:#fff;color:#0b2e1a;border-radius:999px;padding:14px 30px;font-weight:900;font-size:30px}
 </style></head><body><div class="bg"></div>
-<div class="top"><div class="brand"><div class="m">SA</div><div class="bn">ScoreAtlas</div></div><div class="tt"><b>${R ? "GÜNÜN SONUÇLARI" : "BUGÜNÜN MAÇLARI"}</b><span>${esc(dlab)}${R ? " · Maç sonu" : " · Saatler TSİ"}</span></div></div>
+<div class="top"><div class="brand"><div class="m">SA</div><div class="bn">ScoreAtlas</div></div><div class="tt"><b>${R ? "GÜNÜN SONUÇLARI" : D.t === "e" ? "🇹🇷 AVRUPA GECESİ" : "BUGÜNÜN MAÇLARI"}</b><span>${esc(dlab)}${R ? " · Maç sonu" : " · Saatler TSİ"}</span></div></div>
 <div class="list">${G.map(g => `<div class="lg"><div class="lh">${esc(g.n)}</div>${g.m.map(row).join("")}</div>`).join("")}${note ? `<div class="nt">${esc(note)}</div>` : ""}</div>
 <div class="ft"><span>${R ? "Goller, istatistikler ve özetler" : "Canlı skor · anlık goller · maç özetleri"}</span><span class="u">scoreatlas.org</span></div></body></html>`;
 (async () => {
