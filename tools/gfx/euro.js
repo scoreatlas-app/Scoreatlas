@@ -1,5 +1,6 @@
 // Avrupa gecesi görseli: node tools/gfx/euro.js in.txt out.jpg  (in.txt = /pub/gfx/e/TARİH.txt). Exit 3 = maç yok.
-const fs = require("fs"), pw = require("/opt/npm-tools/node_modules/playwright");
+const fs = require("fs");
+let pw; try { pw = require("playwright"); } catch (e) { pw = require("/opt/npm-tools/node_modules/playwright"); }
 const [, , IN, OUT] = process.argv, RAW = fs.readFileSync(IN, "utf8");
 const M = []; let g = ""; RAW.split(/\r?\n/).forEach(l => { l = l.trim(); if (l.startsWith("G|")) g = l.slice(2); else if (l.startsWith("M|")) { const p = l.split("|"); M.push({ t: p[1], h: p[2], a: p[3], c: /Şampiyonlar/.test(g) ? "UEFA ŞAMPİYONLAR LİGİ" : /Konferans/.test(g) ? "UEFA KONFERANS LİGİ" : "UEFA AVRUPA LİGİ" }); } });
 const dm = /D=(\d{4})-(\d{2})-(\d{2})/.exec(RAW); if (!M.length || !dm) process.exit(3);
@@ -32,4 +33,4 @@ h1{position:absolute;left:64px;right:64px;top:232px;font-size:96px;line-height:1
 <div class="top"><div class="brand"><div class="m">SA</div><div class="bn">ScoreAtlas</div></div><div class="tag">${dl}</div></div>
 <div class="kick">🇹🇷 AVRUPA GECESİ</div><h1>${head}</h1>${cards}
 <div class="ft"><span>Canlı skor · Kadrolar · Baskı grafiği</span><span class="u">scoreatlas.org</span></div></body></html>`;
-(async () => { const b = await pw.chromium.launch({ executablePath: "/usr/bin/google-chrome" }); const p = await b.newPage({ viewport: { width: 1080, height: 1350 } }); await p.setContent(html); await p.waitForTimeout(400); await p.screenshot({ path: OUT, type: "jpeg", quality: 90 }); await b.close(); console.log("ok", OUT, n); })();
+(async () => { const b = await pw.chromium.launch(fs.existsSync("/usr/bin/google-chrome") ? { executablePath: "/usr/bin/google-chrome" } : {}); const p = await b.newPage({ viewport: { width: 1080, height: 1350 } }); await p.setContent(html); await p.waitForTimeout(400); await p.screenshot({ path: OUT, type: "jpeg", quality: 90 }); await b.close(); console.log("ok", OUT, n); })();

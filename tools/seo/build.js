@@ -1,0 +1,75 @@
+// Statik SEO: kulüp sayfalarına gerçek veri yazar + 1./2./3. Lig kulüp ve lig sayfalarını üretir + sitemap'i günceller.
+// Kullanım: node tools/seo/build.js   (SEO_SRC=https://api.scoreatlas.org/pub/seo  veya yerel klasör)
+const fs = require("fs"), path = require("path");
+const SRC = process.env.SEO_SRC || "https://api.scoreatlas.org/pub/seo", ROOT = process.cwd(), TODAY = new Date().toISOString().slice(0, 10);
+const nz = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/ı/g, "i").replace(/[^a-z0-9]/g, "");
+const slug = s => String(s).replace(/İ/g, "I").replace(/ı/g, "i").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/&/g, " ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function getL(lid) {
+  if (!/^https?:/.test(SRC)) { const f = path.join(SRC, lid + ".json"); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : null; }
+  for (let i = 0; i < 3; i++) { try { const r = await fetch(SRC + "/" + lid + ".json", { headers: { "user-agent": "ScoreAtlas-seo/1.0" } }); if (r.ok) { const j = await r.json(); if (j && j.rows) return j; } } catch (e) {} await sleep(4000 * (i + 1)); }
+  return null;
+}
+const TZ = { tr: "Europe/Istanbul", nl: "Europe/Amsterdam", en: "Europe/London" };
+const T = {
+  tr: { pos: "Sıra", pts: "Puan", pl: "Maç", w: "G", d: "B", l: "M", gf: "A", ga: "Y", gd: "Av", form: "Son 5", nonx: "Planlanmış maç bulunamadı.", nolt: "Sonuç bulunamadı.", upd: "Güncelleme",
+    sent: (n, L, r) => `${n}, ${L} ${r.grp ? "(" + r.grp + ") " : ""}puan durumunda ${r.pl} maçta ${r.pts} puanla ${r.rank}. sırada. ${r.w} galibiyet, ${r.d} beraberlik, ${r.l} mağlubiyet; attığı gol ${r.gf}, yediği gol ${r.ga}.`,
+    nxt: (n, f) => `Sıradaki maç: ${f.h} - ${f.a} (${f.dt}).`, fm: { W: "G", D: "B", L: "M" } },
+  en: { pos: "Pos", pts: "Pts", pl: "P", w: "W", d: "D", l: "L", gf: "GF", ga: "GA", gd: "GD", form: "Last 5", nonx: "No scheduled matches found.", nolt: "No results found.", upd: "Updated",
+    sent: (n, L, r) => `${n} are ${r.rank}${["th", "st", "nd", "rd"][(r.rank % 100 > 10 && r.rank % 100 < 14) ? 0 : (r.rank % 10 < 4 ? r.rank % 10 : 0)]} in the ${L}${r.grp ? " (" + r.grp + ")" : ""} with ${r.pts} points from ${r.pl} matches: ${r.w} wins, ${r.d} draws, ${r.l} defeats, ${r.gf} goals scored and ${r.ga} conceded.`,
+    nxt: (n, f) => `Next match: ${f.h} vs ${f.a} (${f.dt}).`, fm: { W: "W", D: "D", L: "L" } },
+  nl: { pos: "#", pts: "Pnt", pl: "Gs", w: "W", d: "G", l: "V", gf: "DV", ga: "DT", gd: "DS", form: "Laatste 5", nonx: "Geen geplande wedstrijden gevonden.", nolt: "Geen uitslagen gevonden.", upd: "Bijgewerkt",
+    sent: (n, L, r) => `${n} staat ${r.rank}e in de ${L}${r.grp ? " (" + r.grp + ")" : ""} met ${r.pts} punten uit ${r.pl} wedstrijden: ${r.w} gewonnen, ${r.d} gelijk, ${r.l} verloren, ${r.gf} doelpunten voor en ${r.ga} tegen.`,
+    nxt: (n, f) => `Volgende wedstrijd: ${f.h} - ${f.a} (${f.dt}).`, fm: { W: "W", D: "G", L: "V" } } };
+const fdt = (t, hl) => { try { return new Intl.DateTimeFormat(hl === "en" ? "en-GB" : hl, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: TZ[hl] }).format(new Date(t * 1000)); } catch (e) { return new Date(t * 1000).toISOString().slice(0, 16).replace("T", " "); } };
+const fdd = (t, hl) => { try { return new Intl.DateTimeFormat(hl === "en" ? "en-GB" : hl, { day: "numeric", month: "short", year: "numeric", timeZone: TZ[hl] }).format(new Date(t * 1000)); } catch (e) { return ""; } };
+const lst = (a, res, hl) => !a || !a.length ? `<p class=mut>${esc(res ? T[hl].nolt : T[hl].nonx)}</p>` : "<ul class=fx>" + a.map(f => `<li><span class=mut>${esc(res ? fdd(f.t, hl) : fdt(f.t, hl))}</span><b>${esc(f.h)}</b><i>${res && f.gh != null ? esc(f.gh + " - " + f.ga) : "vs"}</i><b>${esc(f.a)}</b></li>`).join("") + "</ul>";
+const kp = (r, hl) => { const L = T[hl]; const fm = (r.form || "").slice(-5).split("").map(c => `<span class=f${c}>${esc(L.fm[c] || c)}</span>`).join(""); return `<div class=kp><div><small>${L.pos}</small><b>${r.rank}</b></div><div><small>${L.pts}</small><b>${r.pts}</b></div><div><small>${L.pl}</small><b>${r.pl}</b></div><div><small>${L.w}-${L.d}-${L.l}</small><b>${r.w}-${r.d}-${r.l}</b></div><div><small>${L.gf}:${L.ga}</small><b>${r.gf}:${r.ga}</b></div></div>` + (fm ? `<p class=mut>${L.form}: <span class=fm>${fm}</span></p>` : ""); };
+const put = (html, id, inner) => { const re = new RegExp(`(<(?:div|p)[^>]*id="${id}"[^>]*>)(?:<!--s-->[\\s\\S]*?<!--/s-->|…|)(</(?:div|p)>)`); return re.test(html) ? html.replace(re, (m, a, b) => a + "<!--s-->" + inner + "<!--/s-->" + b) : html; };
+const meta = (html, name, val) => html.replace(new RegExp(`(<meta (?:name|property)="${name}" content=")[^"]*(")`), (m, a, b) => a + esc(val) + b);
+// ---- 1) Mevcut kulüp sayfaları ----
+const LNM = { 204: "TFF 1. Lig", 205: "TFF 2. Lig", 552: "TFF 3. Lig", 553: "TFF 3. Lig", 554: "TFF 3. Lig" };
+const LOW = [[204, "1. Lig", "1-lig", "TFF 1. Lig"], [205, "2. Lig", "2-lig", "TFF 2. Lig"], [552, "3. Lig", "3-lig", "TFF 3. Lig"], [553, "3. Lig", "3-lig", "TFF 3. Lig"], [554, "3. Lig", "3-lig", "TFF 3. Lig"]];
+(async () => {
+  const files = fs.readdirSync(ROOT).filter(f => /^(tr|en|nl)-club-.+\.html$/.test(f)), pages = [], need = new Set();
+  for (const f of files) { const h = fs.readFileSync(f, "utf8"), m = /window\.__K=(\{.*?\});<\/script>/.exec(h); if (!m) continue; let K; try { K = JSON.parse(m[1]); } catch (e) { continue; } pages.push({ f, h, K }); need.add(K.id); }
+  LOW.forEach(x => need.add(x[0]));
+  const D = {}; for (const lid of need) { D[lid] = await getL(lid); await sleep(800); console.log("lig", lid, D[lid] ? D[lid].rows.length + " takım" : "YOK"); }
+  let upd = 0;
+  const keep = h => h.replace(/\{Q\.textContent=C\.nf;return\}/g, '{if(Q.innerHTML.indexOf("<!--s-->")<0)Q.textContent=C.nf;return}').replace(/if\(!row\)\{Q\.textContent=C\.nf;return\}/g, 'if(!row){if(Q.innerHTML.indexOf("<!--s-->")<0)Q.textContent=C.nf;return}');
+  const fill = (h, K, L, r, name) => { const hl = K.hl in T ? K.hl : "en", X = T[hl], fx = (L.fx && L.fx[r.id]) || { last: [], next: [] };
+    let s = X.sent(name, K.ln || LNM[K.id] || L.name, r); if (fx.next[0]) s += " " + X.nxt(name, { ...fx.next[0], dt: fdt(fx.next[0].t, hl) });
+    h = put(h, "kq", esc(s)); h = put(h, "ks", kp(r, hl)); h = put(h, "kn", lst(fx.next, false, hl)); h = put(h, "kl", lst(fx.last, true, hl));
+    h = meta(h, "description", s.slice(0, 158)); h = meta(h, "og:description", s.slice(0, 158));
+    h = keep(h);
+    return h.replace(/<p class="mut upd">[^<]*<\/p>/, "").replace("</main>", `<p class="mut upd">${X.upd}: ${TODAY}</p></main>`); };
+  for (const p of pages) { const L = D[p.K.id]; if (!L) continue; const r = L.rows.find(x => p.K.al.includes(nz(x.name))); if (!r) continue;
+    const name = (/<h1>([^<·]+)/.exec(p.h) || [, r.name])[1].trim(); const h2 = fill(p.h, p.K, L, r, name); if (h2 !== p.h) { fs.writeFileSync(p.f, h2); upd++; } }
+  console.log("güncellenen kulüp sayfası:", upd);
+  // ---- 2) Alt lig kulüp sayfaları (TR) + lig sayfaları ----
+  const tpl = fs.readFileSync("tr-club-besiktas.html", "utf8"), have = new Set(pages.filter(p => p.K.hl === "tr").flatMap(p => p.K.al)), made = [], lgPages = {};
+  for (const [lid, ln, ls, lfull] of LOW) { const L = D[lid]; if (!L) continue; (lgPages[ls] = lgPages[ls] || { ln, lfull, lids: [], rows: [] }).lids.push(lid); lgPages[ls].rows.push(...L.rows.map(r => ({ ...r, lid })));
+    for (const r of L.rows) { if (have.has(nz(r.name))) continue; const sl = slug(r.name), fn = "tr-club-" + sl + ".html", name = r.name;
+      let h = tpl.replace(/Beşiktaş/g, name).replace(/besiktas/g, sl).replace(/Süper Lig \(Türkiye\)/g, lfull + " (Türkiye)").replace(/Süper Lig, Türkiye/g, lfull + ", Türkiye").replace(/Süper Lig/g, ln)
+        .replace(/\/\?lg=203&n=[^"&]*&hl=tr/, "/?lg=" + lid + "&n=" + encodeURIComponent(ln) + "&hl=tr").replace(/\/tr-super-lig\.html/g, "/tr-" + ls + ".html");
+      h = h.replace(/<link rel="alternate" hreflang="(nl|en|x-default)"[^>]*>/g, "").replace(/<a href="\/(nl|en)-club-[^"]*"[^>]*>[^<]*<\/a>/g, "");
+      const K = { id: lid, cal: 0, hl: "tr", api: "https://api.scoreatlas.org", al: [nz(r.name)], nf: "Bu takımın verileri şu an kullanılamıyor. Güncel durum için ScoreAtlas'ı açın.", nonx: "Planlanmış maç bulunamadı.", nolt: "Sonuç bulunamadı.", t: { pos: "Sıra", pts: "Puan", pl: "Maç", gd: "Averaj", form: "Form", src: "Kaynak: API-Football" } };
+      h = h.replace(/window\.__K=\{.*?\};<\/script>/, "window.__K=" + JSON.stringify(K) + ";</script>");
+      h = fill(h, { ...K, ln: lfull }, L, r, name); fs.writeFileSync(fn, h); made.push(fn); have.add(nz(r.name)); } }
+  // lig sayfaları
+  for (const [ls, g] of Object.entries(lgPages)) { const fn = "tr-" + ls + ".html"; const grp = {}; g.rows.forEach(r => (grp[r.grp || g.ln] = grp[r.grp || g.ln] || []).push(r));
+    const tbl = Object.entries(grp).map(([gn, rs]) => `<h2>${esc(gn)}</h2><div class="card"><table><tr><th>#</th><th>Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>A:Y</th><th>P</th></tr>${rs.sort((a, b) => a.rank - b.rank).map(r => `<tr><td>${r.rank}</td><td><a href="/tr-club-${slug(r.name)}.html">${esc(r.name)}</a></td><td>${r.pl}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.gf}:${r.ga}</td><td>${r.pts}</td></tr>`).join("")}</table></div>`).join("");
+    const lead = g.rows.slice().sort((a, b) => a.rank - b.rank || b.pts - a.pts)[0], desc = `${g.lfull} puan durumu, fikstür ve sonuçlar. ${Object.keys(grp).length > 1 ? Object.keys(grp).length + " grup, " : ""}${g.rows.length} takım. Canlı skor ve goller ScoreAtlas'ta.`;
+    let h = tpl.replace(/<title>[^<]*<\/title>/, `<title>${esc(g.lfull)} puan durumu ve maç sonuçları | ScoreAtlas</title>`).replace(/https:\/\/scoreatlas\.org\/tr-club-besiktas\.html/g, "https://scoreatlas.org/" + fn)
+      .replace(/<link rel="alternate" hreflang="(nl|en|x-default)"[^>]*>/g, "").replace(/<a href="\/(nl|en)-club-[^"]*"[^>]*>[^<]*<\/a>/g, "").replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${esc(g.lfull)} puan durumu | ScoreAtlas">`);
+    h = meta(meta(h, "description", desc), "og:description", desc).replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "");
+    h = h.replace(/<main>[\s\S]*<\/main>/, `<main><h1>${esc(g.lfull)} · puan durumu</h1><p>${esc(desc)}</p><a class="btn" href="/?lg=${g.lids[0]}&n=${encodeURIComponent(g.ln)}&hl=tr">${esc(g.ln)} canlı skorlar →</a>${tbl}<p class="mut upd">Güncelleme: ${TODAY}</p></main>`).replace(/<script>window\.__K=[\s\S]*$/, "</html>").replace(/<\/html><\/html>$/, "</html>");
+    fs.writeFileSync(fn, h); made.push(fn); }
+  console.log("yeni/yenilenen alt lig sayfası:", made.length);
+  // ---- 3) sitemap ----
+  let sm = fs.readFileSync("sitemap.xml", "utf8"); const add = made.filter(f => !sm.includes("/" + f + "<"));
+  if (add.length) sm = sm.replace("</urlset>", add.map(f => `<url><loc>https://scoreatlas.org/${f}</loc><lastmod>${TODAY}</lastmod><priority>${/club/.test(f) ? "0.6" : "0.7"}</priority></url>`).join("\n") + "\n</urlset>");
+  sm = sm.replace(/(<loc>https:\/\/scoreatlas\.org\/(?:tr|en|nl)-club-[^<]+<\/loc><lastmod>)\d{4}-\d{2}-\d{2}/g, "$1" + TODAY);
+  fs.writeFileSync("sitemap.xml", sm); console.log("sitemap +", add.length);
+})();

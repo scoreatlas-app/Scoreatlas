@@ -1,0 +1,28 @@
+name: seo pages
+# Elke nacht: clubpagina's vullen met echte data (stand, laatste 5, volgende 3) + 1./2./3. Lig-pagina's + sitemap
+on:
+  schedule:
+    - cron: "40 3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/seo.yml", "tools/seo/build.js"]
+permissions:
+  contents: write
+concurrency: { group: seo, cancel-in-progress: false }
+jobs:
+  seo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Build & push
+        run: |
+          node tools/seo/build.js
+          git config user.name "ScoreAtlas Bot"; git config user.email "scoreatlas-app@users.noreply.github.com"
+          git add -A -- '*.html' sitemap.xml
+          if git diff --cached --quiet; then echo "ongewijzigd"; exit 0; fi
+          git commit -q -m "auto: SEO-pagina's $(date -u +%F)"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done

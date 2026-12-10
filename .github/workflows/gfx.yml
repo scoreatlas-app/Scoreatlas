@@ -52,6 +52,11 @@ jobs:
           if [ $rc = 4 ]; then sleep 60; curl -fsS -A "ScoreAtlas-gfx/1.0" "https://api.scoreatlas.org/pub/gfx/$T/$D.txt" -o /tmp/g.txt; node tools/gfx/render.js /tmp/g.txt "$OUT"; rc=$?; fi
           [ $rc = 0 ] || exit $rc
           git config user.name "ScoreAtlas Bot"; git config user.email "scoreatlas-app@users.noreply.github.com"
+          if [ "$T" = b ]; then
+            if curl -fsS -A "ScoreAtlas-gfx/1.0" "https://api.scoreatlas.org/pub/gfx/e/$D.txt" -o /tmp/e.txt && head -1 /tmp/e.txt | grep -q '^N=[1-9]'; then
+              node tools/gfx/euro.js /tmp/e.txt "img/auto/e-$D.jpg" && git add "img/auto/e-$D.jpg" || echo "euro görsel mislukt"
+            fi
+          fi
           git add "$OUT"
           if git diff --cached --quiet; then echo "ongewijzigd"; exit 0; fi
           if [ "$T" = r ]; then MSG="auto: sonuç görsel $D"; else MSG="auto: bülten görsel $D"; fi
