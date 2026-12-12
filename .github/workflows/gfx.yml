@@ -53,6 +53,11 @@ jobs:
           [ $rc = 0 ] || exit $rc
           git config user.name "ScoreAtlas Bot"; git config user.email "scoreatlas-app@users.noreply.github.com"
           if [ "$T" = b ]; then
+            for X in l k; do
+              if curl -fsS -A "ScoreAtlas-gfx/1.0" "https://api.scoreatlas.org/pub/gfx/$X/$D.txt" -o /tmp/$X.txt && head -1 /tmp/$X.txt | grep -q '^N=[1-9]'; then
+                node tools/gfx/render.js /tmp/$X.txt "img/auto/$X-$D.jpg" && git add "img/auto/$X-$D.jpg" || echo "alt lig görsel $X mislukt"
+              fi
+            done
             if curl -fsS -A "ScoreAtlas-gfx/1.0" "https://api.scoreatlas.org/pub/gfx/e/$D.txt" -o /tmp/e.txt && head -1 /tmp/e.txt | grep -q '^N=[1-9]'; then
               node tools/gfx/euro.js /tmp/e.txt "img/auto/e-$D.jpg" && git add "img/auto/e-$D.jpg" || echo "euro görsel mislukt"
             fi

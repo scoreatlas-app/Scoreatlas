@@ -14,11 +14,11 @@ const dt = new Date(D.d + "T12:00:00Z"), dlab = dt.getUTCDate() + " " + AY[dt.ge
 const R = D.t === "r", SH = { "Manchester City": "Man City", "Manchester United": "Man United", "Paris Saint Germain": "PSG", "Bayern München": "Bayern", "Borussia Dortmund": "Dortmund", "Atletico Madrid": "Atlético", "Tottenham": "Tottenham", "Nottingham Forest": "Nott. Forest", "Wolverhampton Wanderers": "Wolves", "Brighton & Hove Albion": "Brighton", "Borussia Mönchengladbach": "M'gladbach", "Bayer Leverkusen": "Leverkusen", "Eintracht Frankfurt": "Frankfurt" };
 const nm = s => SH[s] || s;
 // passend maken: alles moet in ~1010px passen met rijen van min. 52px; anders groepen achteraan inkorten
-let G = (D.groups || []).map(g => ({ n: g.n, m: g.m.slice() })), more = 0;
-const cnt = () => G.reduce((a, g) => a + g.m.length, 0), need = () => G.length * 54 + Math.max(0, G.length - 1) * 16 + cnt() * 52 + ((more || D.lo) ? 50 : 0);
+let G = (D.groups || []).map(g => ({ n: g.n, m: g.m.slice() })), more = 0; const LO = D.t === "l" || D.t === "k", MR = LO ? 40 : 52, HH = LO ? 46 : 54;
+const cnt = () => G.reduce((a, g) => a + g.m.length, 0), need = () => G.length * HH + Math.max(0, G.length - 1) * 12 + cnt() * MR + ((more || D.lo) ? 50 : 0);
 while (G.length && need() > 1010) { const g = G[G.length - 1]; if (g.m.length > 2) { g.m.pop(); more++; } else { more += g.m.length; G.pop(); } }
-const rows = cnt(), heads = G.length, avail = 1010 - heads * 54 - Math.max(0, heads - 1) * 16 - ((more || D.lo) ? 50 : 0);
-const RH = Math.max(52, Math.min(78, Math.floor(avail / Math.max(rows, 1)))), FS = Math.round(Math.min(30, RH * 0.46));
+const rows = cnt(), heads = G.length, avail = 1010 - heads * HH - Math.max(0, heads - 1) * 12 - ((more || D.lo) ? 50 : 0);
+const RH = Math.max(MR, Math.min(78, Math.floor(avail / Math.max(rows, 1)))), FS = Math.round(Math.min(30, RH * 0.46));
 const row = m => R ? `<div class="r${m.tr ? " tr" : ""}"><span class="h${m.gh > m.ga ? " w" : ""}">${esc(nm(m.h))}</span><span class="s">${m.gh}<i>–</i>${m.ga}</span><span class="a${m.ga > m.gh ? " w" : ""}">${esc(nm(m.a))}</span>${m.pen ? `<small>pen. ${esc(m.pen)}</small>` : ""}</div>`
   : `<div class="r${m.tr ? " tr" : ""}"><span class="h">${esc(nm(m.h))}</span><span class="tm">${esc(m.t)}</span><span class="a">${esc(nm(m.a))}</span></div>`;
 const note = [more ? `+${more} maç daha` : "", D.lo ? `Alt liglerde ${R ? "" : "bugün "}${D.lo} maç${R ? " oynandı" : " var"}` : ""].filter(Boolean).join(" · ");
@@ -28,9 +28,9 @@ const html = `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><style>
 .top{position:absolute;left:56px;right:56px;top:46px;display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:22px;border-bottom:3px solid #4ade80}
 .brand{display:flex;align-items:center;gap:12px}.m{width:62px;height:62px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:30px;color:#15803d;letter-spacing:-2px;box-shadow:inset 0 -5px 0 #f5c518}.bn{font-weight:800;font-size:36px}
 .tt{text-align:right}.tt b{display:block;color:#4ade80;font-weight:900;font-size:40px;letter-spacing:.02em}.tt span{color:#cfe9d8;font-weight:600;font-size:22px}
-.list{position:absolute;top:190px;left:64px;right:64px;display:flex;flex-direction:column;gap:16px}
+.list{position:absolute;top:190px;left:64px;right:64px;display:flex;flex-direction:column;gap:${LO ? 12 : 16}px}
 .lg{border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25)}
-.lh{background:#15803d;color:#fff;font-weight:800;font-size:25px;height:54px;display:flex;align-items:center;padding:0 24px}
+.lh{background:#15803d;color:#fff;font-weight:800;font-size:${LO ? 22 : 25}px;height:${HH}px;display:flex;align-items:center;padding:0 24px}
 .r{display:grid;grid-template-columns:1fr ${R ? 150 : 96}px 1fr;align-items:center;gap:14px;height:${RH}px;padding:0 22px;color:#0b2e1a;border-top:1.5px solid #e3efe7;position:relative}
 .lg .r:nth-child(2){border-top:0}.r span{font-size:${FS}px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.r .h{text-align:right}.r .w{font-weight:900}
 .r .tm{justify-self:center;color:#15803d;font-weight:800;font-variant-numeric:tabular-nums}
@@ -40,9 +40,9 @@ const html = `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><style>
 .nt{text-align:center;color:#cfe9d8;font-size:23px;font-weight:700;padding-top:6px}
 .ft{position:absolute;bottom:40px;left:56px;right:56px;display:flex;justify-content:space-between;align-items:center;color:#cfe9d8;font-weight:700;font-size:23px}.ft .u{background:#fff;color:#0b2e1a;border-radius:999px;padding:14px 30px;font-weight:900;font-size:30px}
 </style></head><body><div class="bg"></div>
-<div class="top"><div class="brand"><div class="m">SA</div><div class="bn">ScoreAtlas</div></div><div class="tt"><b>${R ? "GÜNÜN SONUÇLARI" : D.t === "e" ? "🇹🇷 AVRUPA GECESİ" : "BUGÜNÜN MAÇLARI"}</b><span>${esc(dlab)}${R ? " · Maç sonu" : " · Saatler TSİ"}</span></div></div>
+<div class="top"><div class="brand"><div class="m">SA</div><div class="bn">ScoreAtlas</div></div><div class="tt"><b>${R ? "GÜNÜN SONUÇLARI" : D.t === "e" ? "🇹🇷 AVRUPA GECESİ" : D.t === "l" ? "1. VE 2. LİG BUGÜN" : D.t === "k" ? "3. LİG BUGÜN" : "BUGÜNÜN MAÇLARI"}</b><span>${esc(dlab)}${R ? " · Maç sonu" : " · Saatler TSİ"}</span></div></div>
 <div class="list">${G.map(g => `<div class="lg"><div class="lh">${esc(g.n)}</div>${g.m.map(row).join("")}</div>`).join("")}${note ? `<div class="nt">${esc(note)}</div>` : ""}</div>
-<div class="ft"><span>${R ? "Goller, istatistikler ve özetler" : "Canlı skor · anlık goller · maç özetleri"}</span><span class="u">scoreatlas.org</span></div></body></html>`;
+<div class="ft"><span>${R ? "Goller, istatistikler ve özetler" : "Canlı skor · anlık goller · maç özetleri"}</span><span class="u">${D.t === "l" ? "scoreatlas.org/tr-1-lig" : D.t === "k" ? "scoreatlas.org/tr-3-lig" : "scoreatlas.org"}</span></div></body></html>`;
 (async () => {
   if (!G.length) { console.log("geen wedstrijden, geen görsel"); process.exit(3); }
   const b = await pw.chromium.launch(fs.existsSync("/usr/bin/google-chrome") ? { executablePath: "/usr/bin/google-chrome" } : {});
