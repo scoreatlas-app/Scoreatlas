@@ -11,10 +11,10 @@ const D = RAW.startsWith("{") ? JSON.parse(RAW) : (() => { const o = { groups: [
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const AY = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"], GN = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
 const dt = new Date(D.d + "T12:00:00Z"), dlab = dt.getUTCDate() + " " + AY[dt.getUTCMonth()] + " " + GN[dt.getUTCDay()];
-const R = D.t === "r", SH = { "Manchester City": "Man City", "Manchester United": "Man United", "Paris Saint Germain": "PSG", "Bayern München": "Bayern", "Borussia Dortmund": "Dortmund", "Atletico Madrid": "Atlético", "Tottenham": "Tottenham", "Nottingham Forest": "Nott. Forest", "Wolverhampton Wanderers": "Wolves", "Brighton & Hove Albion": "Brighton", "Borussia Mönchengladbach": "M'gladbach", "Bayer Leverkusen": "Leverkusen", "Eintracht Frankfurt": "Frankfurt" };
+const R = D.t === "r" || /^r[123]$/.test(D.t || ""), SH = { "Manchester City": "Man City", "Manchester United": "Man United", "Paris Saint Germain": "PSG", "Bayern München": "Bayern", "Borussia Dortmund": "Dortmund", "Atletico Madrid": "Atlético", "Tottenham": "Tottenham", "Nottingham Forest": "Nott. Forest", "Wolverhampton Wanderers": "Wolves", "Brighton & Hove Albion": "Brighton", "Borussia Mönchengladbach": "M'gladbach", "Bayer Leverkusen": "Leverkusen", "Eintracht Frankfurt": "Frankfurt" };
 const nm = s => SH[s] || s;
 // passend maken: alles moet in ~1010px passen met rijen van min. 52px; anders groepen achteraan inkorten
-let G = (D.groups || []).map(g => ({ n: g.n, m: g.m.slice() })), more = 0; const LO = D.t === "l" || D.t === "k", MR = LO ? 40 : 52, HH = LO ? 46 : 54;
+let G = (D.groups || []).map(g => ({ n: g.n, m: g.m.slice() })), more = 0; const LO = D.t === "l" || D.t === "k" || /^r[123]$/.test(D.t || ""), MR = LO ? 40 : 52, HH = LO ? 46 : 54;
 const cnt = () => G.reduce((a, g) => a + g.m.length, 0), need = () => G.length * HH + Math.max(0, G.length - 1) * 12 + cnt() * MR + ((more || D.lo) ? 50 : 0);
 while (G.length && need() > 1010) { const g = G[G.length - 1]; if (g.m.length > 2) { g.m.pop(); more++; } else { more += g.m.length; G.pop(); } }
 const rows = cnt(), heads = G.length, avail = 1010 - heads * HH - Math.max(0, heads - 1) * 12 - ((more || D.lo) ? 50 : 0);
@@ -40,9 +40,9 @@ const html = `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><style>
 .nt{text-align:center;color:#cfe9d8;font-size:23px;font-weight:700;padding-top:6px}
 .ft{position:absolute;bottom:40px;left:56px;right:56px;display:flex;justify-content:space-between;align-items:center;color:#cfe9d8;font-weight:700;font-size:23px}.ft .u{background:#fff;color:#0b2e1a;border-radius:999px;padding:14px 30px;font-weight:900;font-size:30px}
 </style></head><body><div class="bg"></div>
-<div class="top"><div class="brand"><div class="m">SA</div><div class="bn">ScoreAtlas</div></div><div class="tt"><b>${R ? "GÜNÜN SONUÇLARI" : D.t === "e" ? "🇹🇷 AVRUPA GECESİ" : D.t === "l" ? "1. VE 2. LİG BUGÜN" : D.t === "k" ? "3. LİG BUGÜN" : "BUGÜNÜN MAÇLARI"}</b><span>${esc(dlab)}${R ? " · Maç sonu" : " · Saatler TSİ"}</span></div></div>
+<div class="top"><div class="brand"><div class="m">SA</div><div class="bn">ScoreAtlas</div></div><div class="tt"><b>${D.t === "r1" ? "1. LİG SONUÇLARI" : D.t === "r2" ? "2. LİG SONUÇLARI" : D.t === "r3" ? "3. LİG SONUÇLARI" : R ? "GÜNÜN SONUÇLARI" : D.t === "e" ? "🇹🇷 AVRUPA GECESİ" : D.t === "l" ? "1. VE 2. LİG BUGÜN" : D.t === "k" ? "3. LİG BUGÜN" : D.t === "r1" ? "1. LİG SONUÇLARI" : D.t === "r2" ? "2. LİG SONUÇLARI" : D.t === "r3" ? "3. LİG SONUÇLARI" : "BUGÜNÜN MAÇLARI"}</b><span>${esc(dlab)}${R ? " · Maç sonu" : " · Saatler TSİ"}</span></div></div>
 <div class="list">${G.map(g => `<div class="lg"><div class="lh">${esc(g.n)}</div>${g.m.map(row).join("")}</div>`).join("")}${note ? `<div class="nt">${esc(note)}</div>` : ""}</div>
-<div class="ft"><span>${R ? "Goller, istatistikler ve özetler" : "Canlı skor · anlık goller · maç özetleri"}</span><span class="u">${D.t === "l" ? "scoreatlas.org/tr-1-lig" : D.t === "k" ? "scoreatlas.org/tr-3-lig" : "scoreatlas.org"}</span></div></body></html>`;
+<div class="ft"><span>${R ? "Goller, istatistikler ve özetler" : "Canlı skor · anlık goller · maç özetleri"}</span><span class="u">${D.t === "l" || D.t === "r1" ? "scoreatlas.org/tr-1-lig" : D.t === "r2" ? "scoreatlas.org/tr-2-lig" : D.t === "k" || D.t === "r3" ? "scoreatlas.org/tr-3-lig" : "scoreatlas.org"}</span></div></body></html>`;
 (async () => {
   if (!G.length) { console.log("geen wedstrijden, geen görsel"); process.exit(3); }
   const b = await pw.chromium.launch(fs.existsSync("/usr/bin/google-chrome") ? { executablePath: "/usr/bin/google-chrome" } : {});

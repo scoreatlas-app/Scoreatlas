@@ -6,6 +6,7 @@ on:
   schedule:
     - cron: "12 7 * * *"
     - cron: "12 22 * * *"
+    - cron: "45 19 * * *"
   workflow_dispatch:
     inputs:
       t: { description: "b of r", default: "b" }
@@ -36,8 +37,30 @@ jobs:
         run: |
           T=b
           [ "$SCHED" = "12 22 * * *" ] && T=r
+          [ "$SCHED" = "45 19 * * *" ] && T=lo
           [ "$EV" = "workflow_dispatch" ] && T="${IN_T:-b}"
           if [ "$T" = r ]; then D=$(TZ=Europe/Istanbul date -d yesterday +%F); else D=$(TZ=Europe/Istanbul date +%F); fi
+          git config user.name "ScoreAtlas Bot"; git config user.email "scoreatlas-app@users.noreply.github.com"
+          if [ "$T" = lo ]; then
+            # alt ligler: uitslagen van vandaag (r1/r2/r3) + puan durumu (22:45 TSİ)
+            mkdir -p img/auto; ADD=""
+            for X in r1 r2 r3; do
+              if curl -fsS -A "ScoreAtlas-gfx/1.0" "https://api.scoreatlas.org/pub/gfx/$X/$D.txt" -o /tmp/$X.txt && head -1 /tmp/$X.txt | grep -q '^N=[1-9]'; then
+                node tools/gfx/render.js /tmp/$X.txt "img/auto/$X-$D.jpg" && ADD="$ADD img/auto/$X-$D.jpg"
+              fi
+            done
+            for L in 204 205 552 553 554 555; do curl -fsS -A "ScoreAtlas-gfx/1.0" "https://api.scoreatlas.org/pub/seo/$L.json?fresh=1" -o /tmp/s$L.json || true; done
+            [ -f img/auto/r1-$D.jpg ] && node tools/gfx/standings.js "img/auto/st-204-$D.jpg" "TRENDYOL 1. LİG" "1. Lig=/tmp/s204.json" && ADD="$ADD img/auto/st-204-$D.jpg"
+            [ -f img/auto/r2-$D.jpg ] && node tools/gfx/standings.js "img/auto/st-205-$D.jpg" "NESINE 2. LİG" "2. Lig=/tmp/s205.json" && ADD="$ADD img/auto/st-205-$D.jpg"
+            if [ -f img/auto/r3-$D.jpg ]; then
+              node tools/gfx/standings.js "img/auto/st-3a-$D.jpg" "NESINE 3. LİG" "1. Grup=/tmp/s552.json" "2. Grup=/tmp/s553.json" && ADD="$ADD img/auto/st-3a-$D.jpg"
+              node tools/gfx/standings.js "img/auto/st-3b-$D.jpg" "NESINE 3. LİG" "3. Grup=/tmp/s554.json" "4. Grup=/tmp/s555.json" && ADD="$ADD img/auto/st-3b-$D.jpg"
+            fi
+            [ -z "$ADD" ] && { echo "geen alt lig uitslagen"; exit 0; }
+            git add $ADD; git commit -m "auto gfx: alt lig sonuçları + puan durumu $D" || exit 0
+            for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+            exit 0
+          fi
           OUT="img/auto/$T-$D.jpg"; echo "type=$T datum=$D"
           for i in 1 2 3; do
             curl -fsS -A "ScoreAtlas-gfx/1.0" "https://api.scoreatlas.org/pub/gfx/$T/$D.txt" -o /tmp/g.txt && head -1 /tmp/g.txt | grep -q '^N=' && break
