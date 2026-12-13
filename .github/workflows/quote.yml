@@ -1,0 +1,41 @@
+name: quote cards
+# Citaatkaarten (img/auto/q-ID.jpg) voor persconferentie-tweets van FB/GS/BJK/TS; de bot plaatst de tweet zodra de kaart er is.
+on:
+  schedule:
+    - cron: "*/10 14-23 * * *"
+    - cron: "*/10 0 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: quote, cancel-in-progress: false }
+jobs:
+  q:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Wachtrij ophalen
+        id: q
+        run: |
+          curl -fsS -A "ScoreAtlas-gfx/1.0" "https://api.scoreatlas.org/pub/q?x=$(date +%s)" -o /tmp/q.json || echo "[]" > /tmp/q.json
+          N=$(node -e "console.log(JSON.parse(require('fs').readFileSync('/tmp/q.json','utf8')).length)")
+          echo "n=$N" >> $GITHUB_OUTPUT; echo "wachtrij: $N"
+      - uses: actions/checkout@v4
+        if: steps.q.outputs.n != '0'
+      - uses: actions/setup-node@v4
+        if: steps.q.outputs.n != '0'
+        with: { node-version: 20 }
+      - name: Kaarten maken
+        if: steps.q.outputs.n != '0'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter fonts-noto-color-emoji >/dev/null
+          npm i --no-save --no-package-lock playwright@1.48.2 >/dev/null
+          mkdir -p img/auto; ADD=""
+          for I in $(node -e "JSON.parse(require('fs').readFileSync('/tmp/q.json','utf8')).forEach((x,i)=>console.log(i))"); do
+            node -e "const a=JSON.parse(require('fs').readFileSync('/tmp/q.json','utf8'));require('fs').writeFileSync('/tmp/i.json',JSON.stringify(a[$I]));console.log(a[$I].id)" > /tmp/id
+            ID=$(cat /tmp/id); F="img/auto/q-$ID.jpg"; [ -f "$F" ] && continue
+            node tools/gfx/quote.js /tmp/i.json "$F" && ADD="$ADD $F"
+          done
+          [ -z "$ADD" ] && exit 0
+          git config user.name "ScoreAtlas Bot"; git config user.email "scoreatlas-app@users.noreply.github.com"
+          git add $ADD; git commit -q -m "auto: citaatkaart" || exit 0
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
