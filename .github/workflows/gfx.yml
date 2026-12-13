@@ -44,7 +44,7 @@ jobs:
           if [ "$T" = lo ]; then
             # alt ligler: uitslagen van vandaag (r1/r2/r3) + puan durumu (22:45 TSİ)
             mkdir -p img/auto; ADD=""; NEW=""
-            for X in r1 r2 r3; do
+            for X in r0 r1 r2 r3; do
               [ -f "img/auto/$X-$D.jpg" ] && continue   # al gemaakt
               # alleen als er uitslagen zijn én alle wedstrijden van die competitie klaar zijn (LO=0)
               if curl -fsS -A "ScoreAtlas-gfx/1.0" "https://api.scoreatlas.org/pub/gfx/$X/$D.txt?x=$(date +%s)" -o /tmp/$X.txt && head -1 /tmp/$X.txt | grep -q '^N=[1-9]' && head -1 /tmp/$X.txt | grep -q 'LO=0\b'; then
@@ -52,7 +52,8 @@ jobs:
               fi
             done
             [ -z "$NEW" ] && { echo "nog niets klaar"; exit 0; }
-            for L in 204 205 552 553 554 555; do curl -fsS -A "ScoreAtlas-gfx/1.0" "https://api.scoreatlas.org/pub/seo/$L.json?fresh=1" -o /tmp/s$L.json || true; done
+            for L in 203 204 205 552 553 554 555; do curl -fsS -A "ScoreAtlas-gfx/1.0" "https://api.scoreatlas.org/pub/seo/$L.json?fresh=1" -o /tmp/s$L.json || true; done
+            echo "$NEW" | grep -q r0 && node tools/gfx/standings.js "img/auto/st-203-$D.jpg" "TRENDYOL SÜPER LİG" "Süper Lig=/tmp/s203.json" && ADD="$ADD img/auto/st-203-$D.jpg"
             echo "$NEW" | grep -q r1 && node tools/gfx/standings.js "img/auto/st-204-$D.jpg" "TRENDYOL 1. LİG" "1. Lig=/tmp/s204.json" && ADD="$ADD img/auto/st-204-$D.jpg"
             echo "$NEW" | grep -q r2 && node tools/gfx/standings.js "img/auto/st-205-$D.jpg" "NESINE 2. LİG" "2. Lig=/tmp/s205.json" && ADD="$ADD img/auto/st-205-$D.jpg"
             if echo "$NEW" | grep -q r3; then
