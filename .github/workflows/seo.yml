@@ -1,12 +1,13 @@
 name: seo pages
-# Elke nacht: clubpagina's vullen met echte data (stand, laatste 5, volgende 3) + 1./2./3. Lig-pagina's + sitemap
+# Elke nacht + 's avonds: wedstrijdpagina's (mac/), groepspagina's, clubpagina's vullen met echte data (stand, laatste 5, volgende 3) + 1./2./3. Lig-pagina's + sitemap
 on:
   schedule:
     - cron: "40 3 * * *"
+    - cron: "50 21 * * *"
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [".github/workflows/seo.yml", "tools/seo/build.js"]
+    paths: [".github/workflows/seo.yml", "tools/seo/build.js", "tools/seo/matches.js"]
 permissions:
   contents: write
 concurrency: { group: seo, cancel-in-progress: false }
@@ -21,8 +22,9 @@ jobs:
       - name: Build & push
         run: |
           node tools/seo/build.js
+          DAYS=${{ github.event_name == 'push' && '10' || '3' }} node tools/seo/matches.js
           git config user.name "ScoreAtlas Bot"; git config user.email "scoreatlas-app@users.noreply.github.com"
-          git add -A -- '*.html' sitemap.xml
+          git add -A -- '*.html' sitemap.xml mac
           if git diff --cached --quiet; then echo "ongewijzigd"; exit 0; fi
           git commit -q -m "auto: SEO-pagina's $(date -u +%F)"
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
