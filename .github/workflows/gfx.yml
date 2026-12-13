@@ -51,7 +51,16 @@ jobs:
                 node tools/gfx/render.js /tmp/$X.txt "img/auto/$X-$D.jpg" && ADD="$ADD img/auto/$X-$D.jpg" && NEW="$NEW $X"
               fi
             done
-            [ -z "$NEW" ] && { echo "nog niets klaar"; exit 0; }
+            # Süper Lig weekoverzicht zodra een speelronde helemaal klaar is
+            node tools/gfx/week.js || true
+            WK=$(git status --porcelain img/auto | awk '{print $2}' | grep -E "^img/auto/(w203-|wk.json)" | tr '\n' ' ')
+            if [ -z "$NEW" ]; then
+              [ -z "$WK" ] && { echo "nog niets klaar"; exit 0; }
+              git add $WK; git commit -m "auto gfx: Süper Lig weekoverzicht" || exit 0
+              for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+              exit 0
+            fi
+            ADD="$ADD $WK"
             for L in 203 204 205 552 553 554 555; do curl -fsS -A "ScoreAtlas-gfx/1.0" "https://api.scoreatlas.org/pub/seo/$L.json?fresh=1" -o /tmp/s$L.json || true; done
             echo "$NEW" | grep -q r0 && node tools/gfx/standings.js "img/auto/st-203-$D.jpg" "TRENDYOL SÜPER LİG" "Süper Lig=/tmp/s203.json" && ADD="$ADD img/auto/st-203-$D.jpg"
             echo "$NEW" | grep -q r1 && node tools/gfx/standings.js "img/auto/st-204-$D.jpg" "TRENDYOL 1. LİG" "1. Lig=/tmp/s204.json" && ADD="$ADD img/auto/st-204-$D.jpg"
