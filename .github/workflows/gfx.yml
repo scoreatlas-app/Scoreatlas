@@ -53,6 +53,7 @@ jobs:
             done
             # Süper Lig weekoverzicht zodra een speelronde helemaal klaar is
             node tools/gfx/week.js || true
+            node tools/gfx/best.js || true
             WK=$(git status --porcelain img/auto | awk '{print $2}' | grep -E "^img/auto/(w203-|wk.json)" | tr '\n' ' ')
             if [ -z "$NEW" ]; then
               [ -z "$WK" ] && { echo "nog niets klaar"; exit 0; }

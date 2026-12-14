@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ScoreAtlas Puan Durumu Widget'ı – Sitene ücretsiz ekle</title>
+<meta name="description" content="Süper Lig, 1. Lig, 2. Lig ve 3. Lig puan durumunu kendi sitene veya blogunla ücretsiz ekle. Canlı güncellenen ScoreAtlas widget'ı.">
+<link rel="canonical" href="https://scoreatlas.org/widget.html">
+<style>
+*{box-sizing:border-box;margin:0}body{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#0b2e1a;background:transparent;font-size:13px}
+.w{background:#fff;border:1px solid #dcebe1;border-radius:12px;overflow:hidden}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;background:linear-gradient(135deg,#16a24a,#0f7a37);color:#fff}
+.hd b{font-size:14px}.hd a{color:#fff;text-decoration:none;font-weight:800;font-size:12px;background:rgba(255,255,255,.18);padding:3px 9px;border-radius:99px}
+.gs{display:flex;gap:6px;padding:8px 10px 0;flex-wrap:wrap}.gs button{border:1px solid #cfe6d7;background:#f3faf5;color:#0f7a37;border-radius:99px;padding:3px 10px;font:600 12px inherit;cursor:pointer}.gs button.on{background:#16a24a;color:#fff;border-color:#16a24a}
+table{width:100%;border-collapse:collapse}th{font-size:11px;color:#5f7a6a;font-weight:700;text-align:center;padding:7px 4px;border-bottom:1px solid #e3efe7}th:nth-child(2){text-align:left}
+td{padding:6px 4px;text-align:center;border-bottom:1px solid #f0f6f2;white-space:nowrap}td:nth-child(2){text-align:left;white-space:normal}
+td.k{width:26px;color:#15803d;font-weight:800}td.p{font-weight:900}tr.me td{background:#e7f6ec;font-weight:700}
+.tm{display:flex;align-items:center;gap:7px}.tm img{width:18px;height:18px;object-fit:contain}
+.ft{padding:7px 12px;font-size:11px;color:#5f7a6a;display:flex;justify-content:space-between}.ft a{color:#0f7a37;font-weight:700;text-decoration:none}
+.mut{padding:16px;color:#5f7a6a;text-align:center}
+/* generator (alleen als de pagina zelf geopend wordt) */
+.gen{max-width:720px;margin:0 auto;padding:20px 14px 40px;background:#eef6f1;min-height:100vh}.gen h1{font-size:22px;margin-bottom:6px}.gen p{color:#3d5a49;margin:6px 0 14px;line-height:1.5}
+.gen label{display:block;font-weight:700;margin:10px 0 4px}.gen select,.gen textarea{width:100%;font:15px inherit;padding:9px;border:1px solid #cfe6d7;border-radius:10px;background:#fff}
+.gen textarea{height:92px;font-family:ui-monospace,Menlo,monospace;font-size:13px}.gen .cp{margin-top:8px;background:#16a24a;color:#fff;border:0;border-radius:10px;padding:10px 16px;font:700 15px inherit}
+.gen .pv{margin-top:16px}
+</style></head><body>
+<div id="app"></div>
+<script>
+const Q=new URLSearchParams(location.search),API="https://api.scoreatlas.org",LG={203:["Trendyol Süper Lig","tr-super-lig.html"],204:["1. Lig","tr-1-lig.html"],205:["2. Lig","tr-2-lig.html"],552:["3. Lig 1. Grup","tr-3-lig-1-grup.html"],553:["3. Lig 2. Grup","tr-3-lig-2-grup.html"],554:["3. Lig 3. Grup","tr-3-lig-3-grup.html"]};
+const sea=()=>{const d=new Date();return d.getMonth()<6?d.getFullYear()-1:d.getFullYear()};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const gN=g=>String(g||"").replace(/.*White Group/i,"Beyaz Grup").replace(/.*Red Group/i,"Kırmızı Grup").replace(/^Lig A$/,"");
+const emb=window.top!==window||Q.get("embed")=="1";
+async function stand(el,l,team,n){el.innerHTML='<div class="mut">Yükleniyor…</div>';let S=[];
+ try{const r=await fetch(API+"/standings?league="+l+"&season="+sea());const j=await r.json();S=(((j.response||[])[0]||{}).league||{}).standings||[]}catch(e){}
+ if(!S.length){el.innerHTML='<div class="w"><div class="mut">Puan durumu şu an alınamadı.</div></div>';return}
+ let gi=Math.max(0,S.findIndex(g=>g.some(r=>r.team.id==team)));const L=LG[l]||["Puan durumu",""],url="https://scoreatlas.org/"+(L[1]||"")+"?utm_source=widget&utm_medium="+encodeURIComponent(document.referrer?new URL(document.referrer).hostname:"embed");
+ const draw=()=>{const G=S[gi],rows=n?G.slice(0,n):G;el.innerHTML=`<div class="w"><div class="hd"><b>${esc(L[0])}${S.length>1&&gN(G[0].group)?" · "+esc(gN(G[0].group)):""}</b><a href="${url}" target="_blank" rel="noopener">ScoreAtlas ›</a></div>${S.length>1?`<div class="gs">${S.map((g,i)=>`<button data-g="${i}" class="${i==gi?"on":""}">${esc(gN(g[0].group)||i+1)}</button>`).join("")}</div>`:""}<table><tr><th>#</th><th>Takım</th><th>O</th><th>AV</th><th>P</th></tr>${rows.map(r=>`<tr class="${r.team.id==team?"me":""}"><td class="k">${r.rank}</td><td><div class="tm"><img src="${esc(r.team.logo)}" alt="" loading="lazy">${esc(r.team.name)}</div></td><td>${r.all.played}</td><td>${r.goalsDiff>0?"+":""}${r.goalsDiff}</td><td class="p">${r.points}</td></tr>`).join("")}</table><div class="ft"><span>Canlı skor, kadrolar, istatistikler</span><a href="${url}" target="_blank" rel="noopener">scoreatlas.org</a></div></div>`;
+  el.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{gi=+b.dataset.g;draw()});if(emb)parent.postMessage({sa:1,h:document.body.scrollHeight},"*")};draw()}
+if(emb){stand(document.getElementById("app"),+(Q.get("l")||203),+(Q.get("t")||0),+(Q.get("n")||0))}
+else{document.body.style.background="#eef6f1";document.getElementById("app").innerHTML=`<div class="gen"><h1>Puan durumunu sitene ekle</h1><p>Kulüp sitesi, taraftar blogu veya forum… ScoreAtlas puan durumunu ücretsiz ekleyebilirsin. Tablo maçlardan sonra kendiliğinden güncellenir. Ligi seç, kodu kopyala ve sitene yapıştır.</p>
+<label>Lig</label><select id="gl">${Object.entries(LG).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("")}</select>
+<label>Takımın (vurgulanır, isteğe bağlı)</label><select id="gt"><option value="0">—</option></select>
+<label>Gösterilecek satır</label><select id="gn"><option value="0">Hepsi</option><option value="5">İlk 5</option><option value="10">İlk 10</option></select>
+<label>Kod</label><textarea id="gc" readonly></textarea><button class="cp" id="gcp">Kodu kopyala</button>
+<div class="pv" id="gpv"></div></div>`;
+ const $=i=>document.getElementById(i);let TM={};
+ const code=()=>{const l=$("gl").value,t=$("gt").value,n=$("gn").value,src="https://scoreatlas.org/widget.html?embed=1&l="+l+(t!="0"?"&t="+t:"")+(n!="0"?"&n="+n:"");
+  $("gc").value=`<iframe src="${src}" style="width:100%;max-width:480px;height:${n=="5"?300:n=="10"?470:760}px;border:0" loading="lazy" title="Puan durumu – ScoreAtlas"></iframe>`;stand($("gpv"),+l,+t,+n)};
+ const teams=async()=>{const l=$("gl").value;$("gt").innerHTML='<option value="0">—</option>';try{const r=await fetch(API+"/standings?league="+l+"&season="+sea()),j=await r.json();((((j.response||[])[0]||{}).league||{}).standings||[]).flat().sort((a,b)=>a.team.name.localeCompare(b.team.name,"tr")).forEach(x=>{const o=document.createElement("option");o.value=x.team.id;o.textContent=x.team.name;$("gt").appendChild(o)})}catch(e){}code()};
+ $("gl").onchange=teams;$("gt").onchange=code;$("gn").onchange=code;$("gcp").onclick=()=>{$("gc").select();try{navigator.clipboard.writeText($("gc").value)}catch(e){document.execCommand("copy")}$("gcp").textContent="Kopyalandı ✓";setTimeout(()=>$("gcp").textContent="Kodu kopyala",1800)};teams()}
+</script></body></html>
