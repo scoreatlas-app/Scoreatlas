@@ -1879,7 +1879,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 const LOWT=/\bu\s?-?\d\d\b|youth|reserve|women|kad[ıi]n|femin|\b[2-9]\.\s?lig\b|\b3\.\s?liga|regionalliga|oberliga|derde divisie|tweede divisie|national league|league (one|two)|segunda (b|federaci[oó]n)|tercera|serie [cd]\b|championnat national|\bliga 3\b|amateur|group\s?\d|grup\s?\d/i;
 function favTop(ms){try{const fm=ms.filter(m=>FT.has(m.h)||FT.has(m.a)||F.has(m.id));if(!fm.length)return"";fm.sort((a,b)=>(b.st=="live")-(a.st=="live")||(a.ts||0)-(b.ts||0));return`<div class="lc fvt"><div class="lh"><span class="lk"><span class="ln"><b class="fvs">★</b> <span>Favorieten</span></span></span></div>${fm.map(row).join("")}</div>`}catch(e){return""}}
 /* 2./3. Lig: grote clubs bovenaan voor Turkse bezoekers */
-const LOBIG=/^(Bursaspor|(MKE )?Ankarag[uü]c[uü]|Adana Demirspor|Eski[sş]ehirspor|Kar[sş][iı]yaka|Altay|Sakaryaspor|Elaz[iı][gğ]spor)\b/i;
+const LOBIG=/^(Bursaspor|(MKE )?Ankarag[uü]c[uü]|Adana Demirspor|Eski[sş]ehirspor|Kar[sş][iı]yaka|Altay|Sakaryaspor|Elaz[iı][gğ]spor|(24 )?Erzincanspor)\b/i;
 function loTop(ms){try{if(!(LANG=="tr"||TRU))return"";const LL=[204,205,552,553,554,555],lo=ms.filter(m=>LL.includes(+m.lid));if(!lo.length)return"";
 const b=lo.filter(m=>LOBIG.test(m.h)||LOBIG.test(m.a)).sort((x,y)=>(y.st=="live")-(x.st=="live")||(x.ts||0)-(y.ts||0));
 const W=({tr:["Büyük kulüpler","1., 2. ve 3. Lig","Bugün büyük kulüplerin maçı yok."],nl:["Grote clubs","1., 2. en 3. Lig","Vandaag geen wedstrijden van de grote clubs."]})[LANG]||["Big clubs","TFF 1st, 2nd & 3rd Lig","No big-club matches today."];
