@@ -1,0 +1,14 @@
+name: getimg
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  g:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -sSL -A "Mozilla/5.0" "https://images.pexels.com/photos/28827841/pexels-photo-28827841.jpeg?auto=compress&cs=tinysrgb&w=1600" -o img/stadium.jpg
+          file img/stadium.jpg; ls -la img/stadium.jpg
+          git config user.name "ScoreAtlas Bot"; git config user.email "scoreatlas-app@users.noreply.github.com"
+          git add img/stadium.jpg && git commit -m "Stadionfoto (Pexels, Siarhei Nester, gratis licentie)" && git push
