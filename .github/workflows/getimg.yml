@@ -1,0 +1,15 @@
+name: getimg
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  g:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p tmpimg
+          for n in 31744920 38775143 13520632; do curl -sSL -A "Mozilla/5.0" "https://images.pexels.com/photos/$n/pexels-photo-$n.jpeg?auto=compress&cs=tinysrgb&w=1600" -o tmpimg/st-$n.jpg; done
+          ls -la tmpimg
+          git config user.name "ScoreAtlas Bot"; git config user.email "scoreatlas-app@users.noreply.github.com"
+          git add tmpimg && git commit -m "tijdelijk: stadionfoto's (Pexels)" && git push
