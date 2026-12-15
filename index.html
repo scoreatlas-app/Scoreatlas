@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl" translate="no" data-theme="light"><head><meta name="sa-build" content="2026-12-15-11"><meta name="sa-version" content="v115"><meta charset="utf-8"><link rel="canonical" href="https://scoreatlas.org/"><script>const VCFX={"çorum city stadium":"Çorum","corum city stadium":"Çorum"};function vcFix(v){v=v||{};return VCFX[(v.name||"").toLowerCase()]||v.city||""}
+<html lang="nl" translate="no" data-theme="light"><head><meta name="sa-build" content="2026-12-15-12"><meta name="sa-version" content="v115"><meta charset="utf-8"><link rel="canonical" href="https://scoreatlas.org/"><script>const VCFX={"çorum city stadium":"Çorum","corum city stadium":"Çorum"};function vcFix(v){v=v||{};return VCFX[(v.name||"").toLowerCase()]||v.city||""}
 try{if(location.protocol=="http:"&&/(^|\.)scoreatlas\.org$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)}catch(e){}</script>
 <link rel="preconnect" href="https://api.scoreatlas.org" crossorigin><script>try{window.__fx0=fetch("https://api.scoreatlas.org/fixtures?date="+new Date().toLocaleDateString("sv-SE")).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}catch(e){}</script><link rel="preconnect" href="https://media.api-sports.io"><link rel="dns-prefetch" href="https://en.wikipedia.org"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><script>/* telefoon: pagina iets kleiner tonen via de viewport (geen CSS-zoom: die verschuift vaste elementen) */try{var sw=Math.min(screen.width,screen.height);if(sw&&sw<600){document.querySelector('meta[name=viewport]').setAttribute("content","width="+Math.round(sw/0.82)+", viewport-fit=cover")}}catch(e){}</script>
 <title>ScoreAtlas · Live Football Scores, Results &amp; Standings</title>
@@ -1742,8 +1742,8 @@ m.wx={t:Math.round(H.temperature_2m[i]),p:H.precipitation_probability?H.precipit
 function wxHTML(m){const w=m.wx;if(!w)return"";const[ic,tx]=WXI(w.c,w.h);return`<span class="wx">${ic} <b>${w.t}°C</b> ${tx}</span>${w.p!=null&&w.p>=10?`<span class="wx">💧 ${w.p}%${w.mm>=0.1?" · "+w.mm.toFixed(1)+" mm":""}</span>`:""}<span class="wx">💨 ${w.w} km/u</span>`}
 function infoHTML(m){const I=m.inj||[],ng=I.filter(x=>x.st=="Geschorst").length,nb=I.length-ng,city=(m.vc||"").trim();let vn=String(m.ven||"");if(city&&vn.endsWith(", "+city))vn=vn.slice(0,-city.length-2);
 const rn=m.ref?String(m.ref).split(",")[0].trim():"",rc=m.ref?String(m.ref).split(",")[1]:"",z=rn?rfStat(m.ref):null,w=m.wx;let o="";
-if(vn)o+=`<div class="it full"><i>🏟</i><div><small>Speelstadion</small><b><nt-x>${esc(vn)}</nt-x></b>${city?`<em><nt-x>${esc(city)}</nt-x></em>`:""}</div></div>`;
-if(rn)o+=`<div class="it full" data-rfn="${esc(rn)}" style="cursor:pointer"><i>⚖</i><div><small>Hoofdscheidsrechter</small><b>${flag(rc)}<nt-x>${esc(rn)}</nt-x></b>${z?`<em><span class="ch y">🟨 ${z.y.toFixed(1)}</span><span class="ch r">🟥 ${z.r.toFixed(2)}</span><span class="cm">gem. per wedstrijd</span></em>`:""}</div></div>`;
+if(vn)o+=`<div class="it full"><i><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="9" rx="9" ry="4"/><path d="M3 9v6c0 2.2 4 4 9 4s9-1.8 9-4V9"/><path d="M8 12.6v4.2M16 12.6v4.2"/></svg></i><div><small>Speelstadion</small><b><nt-x>${esc(vn)}</nt-x></b>${city?`<em><nt-x>${esc(city)}</nt-x></em>`:""}</div></div>`;
+if(rn)o+=`<div class="it full" data-rfn="${esc(rn)}" style="cursor:pointer"><i><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="14" r="5"/><path d="M13 11l8-4v4l-6 2"/><path d="M9 14h.01"/></svg></i><div><small>Hoofdscheidsrechter</small><b>${flag(rc)}<nt-x>${esc(rn)}</nt-x></b>${z?`<em><span class="ch y">🟨 ${z.y.toFixed(1)}</span><span class="ch r">🟥 ${z.r.toFixed(2)}</span><span class="cm">gem. per wedstrijd</span></em>`:""}</div></div>`;
 if(w){const[ic,tx]=WXI(w.c,w.h);o+=`<div class="it full wxi"><i class="wi">${ic}</i><div><small>Weer bij aftrap</small><b>${w.t}°C · ${tx}</b><em>${w.p!=null&&w.p>=10?`<span class="ch b">💧 ${w.p}%${w.mm>=.1?" · "+w.mm.toFixed(1)+" mm":""}</span>`:""}<span class="ch g">💨 ${w.w} km/u</span></em></div></div>`}
 if(nb||ng){const tc=t=>{const Q=I.filter(x=>x.t==t),a=Q.filter(x=>x.st!="Geschorst").length,b=Q.length-a;return Q.length?`<span class="ch o"><nt-x>${esc(sn(t))}</nt-x>: 🩹 ${a}${b?` · ⛔ ${b}`:""}</span>`:""};o+=`<div class="it full" data-tt="toto" style="cursor:pointer"><i>🩹</i><div><small>Afwezigen <span aria-hidden="true">›</span></small><em class="big">${tc(m.h)}${tc(m.a)}</em></div></div>`}
 return o?`<div class="info">${o}</div>`:""}
@@ -2853,4 +2853,17 @@ b.innerHTML=`<nt-x style="display:contents"><img src="/icon-192.png" alt="" widt
 document.body.appendChild(b);const close=()=>{localStorage.setItem("sa_ins_no",Date.now());b.remove()};document.getElementById("sains-x").onclick=close;
 document.getElementById("sains-a").onclick=async()=>{if(dp){dp.prompt();try{await dp.userChoice}catch(e){}dp=null;b.remove();return}document.getElementById("sains-t").textContent=T[3];document.getElementById("sains-a").remove();setTimeout(()=>{if(document.body.contains(b))close()},20000)}},8000)}catch(e){}})();
 </script>
+<style id="info-v2">
+/* wedstrijdinfo (stadion, scheidsrechter, weer): één rustige kaart met dunne scheidingslijnen */
+.info{display:block!important;background:var(--card)!important;border:1px solid var(--line)!important;border-radius:16px!important;overflow:hidden!important;padding:2px 0!important;gap:0!important;box-shadow:0 1px 2px rgba(0,0,0,.04)!important}
+.info .it{display:flex!important;align-items:center!important;border:0!important;border-radius:0!important;background:transparent!important;padding:11px 14px!important;gap:12px!important;box-shadow:none!important;margin:0!important}
+.info .it::before,.info .it::after{display:none!important;content:none!important}
+.info .it+.it{border-top:1px solid var(--line)!important}
+.info .it>i{width:34px!important;height:34px!important;border-radius:50%!important;background:rgba(22,162,74,.11)!important;color:#16a24a!important;box-shadow:none!important;font-size:17px!important;display:grid!important;place-items:center!important}
+.info .it small{font-size:10px!important;letter-spacing:.07em!important;color:var(--mut)!important;font-weight:700!important;margin-bottom:1px!important}
+.info .it b{font-size:14.5px!important;font-weight:650!important;line-height:1.25!important}
+.info .it em{margin-top:3px!important;font-size:12px!important;gap:6px!important}
+.info .it em .ch{background:transparent!important;border:1px solid var(--line)!important;border-radius:999px!important;padding:1px 8px!important;font-weight:600!important;color:var(--mut)!important}
+.info .it[data-rfn]{position:relative}.info .it[data-rfn]>div{flex:1}.info .it[data-rfn]::after{content:"›"!important;display:block!important;position:static!important;color:var(--mut);font-size:20px;line-height:1}
+</style>
 </body></html>
