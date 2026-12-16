@@ -1,0 +1,31 @@
+<html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}
+body{width:1200px;height:675px;font-family:"Fira Sans","DejaVu Sans",sans-serif;color:#fff;overflow:hidden;position:relative;background:#031a10}
+.bg{position:absolute;inset:0;background:
+ radial-gradient(700px 520px at 88% -10%,rgba(74,222,128,.55),transparent 60%),
+ radial-gradient(620px 520px at -5% 110%,rgba(20,184,166,.45),transparent 60%),
+ radial-gradient(520px 420px at 55% 120%,rgba(132,204,22,.25),transparent 60%),
+ linear-gradient(135deg,#064e3b 0%,#04301f 55%,#021b12 100%)}
+.ring{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.07)}
+.dots{position:absolute;inset:0;opacity:.12;background-image:radial-gradient(rgba(255,255,255,.6) 1px,transparent 1.5px);background-size:26px 26px;mask-image:linear-gradient(120deg,transparent 40%,#000)}
+.top{position:absolute;top:44px;left:64px;right:64px;display:flex;justify-content:space-between;align-items:center}
+.tag{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(8px);padding:9px 18px;border-radius:999px;font-weight:700;font-size:20px;letter-spacing:1.5px}
+.tag i{width:10px;height:10px;border-radius:50%;background:#4ade80;box-shadow:0 0 12px #4ade80}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:26px}.brand b{background:linear-gradient(135deg,#4ade80,#16a34a);color:#022c1a;border-radius:10px;padding:3px 10px}
+.kick{position:absolute;top:128px;left:64px;font-size:22px;font-weight:700;letter-spacing:3px;color:#86efac}
+h1{position:absolute;top:160px;left:64px;right:64px;font-size:64px;font-weight:900;line-height:1.05;letter-spacing:-1px}
+h1 em{font-style:normal;background:linear-gradient(90deg,#86efac,#bef264);-webkit-background-clip:text;color:transparent}
+.sub{position:absolute;top:310px;left:64px;right:64px;font-size:25px;color:#d1fae5;opacity:.9}
+.st{position:absolute;left:64px;right:64px;bottom:96px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.s{background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.18);border-radius:22px;padding:20px 22px;backdrop-filter:blur(10px);position:relative;overflow:hidden}
+.s:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(#4ade80,#14b8a6)}
+.s .n{font-size:50px;font-weight:900;line-height:1;background:linear-gradient(90deg,#fff,#bbf7d0);-webkit-background-clip:text;color:transparent}
+.s .l{margin-top:8px;font-size:19px;color:#a7f3d0;line-height:1.3}
+.ft{position:absolute;bottom:34px;left:64px;right:64px;display:flex;justify-content:space-between;font-size:18px;color:#86efac;opacity:.9}
+</style></head><body><div class="bg"></div><div class="dots"></div>
+<div class="ring" style="width:520px;height:520px;right:-140px;top:-160px"></div><div class="ring" style="width:760px;height:760px;right:-260px;top:-280px"></div>
+<div class="top"><div class="tag"><i></i>{{TAG}}</div><div class="brand"><b>SA</b>ScoreAtlas</div></div>
+<div class="kick">{{KICK}}</div><h1>{{H1}}</h1><div class="sub">{{SUB}}</div>
+<div class="st">{{STATS}}</div>
+<div class="ft"><span>{{FOOT}}</span><span>scoreatlas.org</span></div>
+</body></html>
