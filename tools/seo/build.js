@@ -119,7 +119,7 @@ const LOW = [[204, "1. Lig", "1-lig", "TFF 1. Lig"], [205, "2. Lig", "2-lig", "T
   console.log("lig başlığı:", lt);
   // ---- 2d) Statische inhoud voor Google: trainers-ranglijsten en Nederlanders in het buitenland (JS vervangt het bij bezoekers) ----
   try { const TR = await (await fetch("https://api.scoreatlas.org/trainers", { headers: { origin: "https://scoreatlas.org", "user-agent": "ScoreAtlas-seo/1.0" } })).json();
-    const PG = [["nl-trainers.html", 203, "nl"], ["tr-trainers.html", 203, "tr"], ["en-trainers.html", 203, "en"], ["nl-eredivisie-trainers.html", 88, "nl"], ["en-premier-league-managers.html", 39, "en"]];
+    const PG = [["nl-trainers.html", 203, "nl"], ["tr-trainers.html", 203, "tr"], ["en-trainers.html", 203, "en"], ["nl-eredivisie-trainers.html", 88, "nl"], ["en-premier-league-managers.html", 39, "en"], ["nl-premier-league-trainers.html", 39, "nl"], ["tr-eredivisie-teknik-direktorler.html", 88, "tr"], ["tr-premier-lig-teknik-direktorler.html", 39, "tr"], ["en-eredivisie-managers.html", 88, "en"]];
     const W = { nl: ["punten per wedstrijd", "duels", "sinds"], tr: ["maç başı puan", "maç", "göreve başlama"], en: ["points per game", "games", "since"] };
     for (const [fn, L, hl] of PG) { if (!fs.existsSync(fn)) continue; const o = (Array.isArray(TR) ? TR : []).find(x => x.id === L); if (!o || !o.teams) continue;
       const R = o.teams.map(t => ({ t, r: o.rows && o.rows[t.id] })).filter(z => z.r && z.r.c && z.r.p50 != null && (z.r.n50 || 0) >= 15).sort((a, b) => b.r.p50 - a.r.p50); if (R.length < 3) continue;
