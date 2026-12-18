@@ -28,11 +28,16 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#4ade80,#bef264);-webki
 .sub{color:#a7f3d0;font-size:15px;margin:0 0 14px}
 .card{background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:14px}
 .who{display:flex;align-items:center;gap:14px}
-.ph{width:74px;height:74px;border-radius:18px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.15);overflow:hidden;flex:none;display:grid;place-items:center;font-size:34px}
-.ph img{width:100%;height:100%;object-fit:cover;filter:brightness(0) saturate(0);opacity:.55;transition:filter .6s,opacity .6s}
+.ph{width:74px;height:74px;border-radius:18px;background:radial-gradient(circle at 50% 35%,#f0fdf4,#a7f3d0);border:1px solid rgba(255,255,255,.15);overflow:hidden;flex:none;display:grid;place-items:center;font-size:34px}
+.ph img{width:100%;height:100%;object-fit:cover;filter:brightness(0) saturate(0);opacity:.85;transition:filter .6s,opacity .6s}
 .ph.on img{filter:none;opacity:1}
 .who .t{font-size:14px;color:#a7f3d0}.who .n{font-size:21px;font-weight:900}
 .left{margin-left:auto;text-align:right;font-size:13px;color:#a7f3d0}.left b{display:block;font-size:26px;color:#fff}
+.hn{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}
+.hn div{border-radius:13px;padding:8px 6px;text-align:center;background:rgba(190,242,100,.14);border:1px solid rgba(190,242,100,.4);font-size:15px;font-weight:800;min-height:58px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px}
+.hn div small{font-size:10.5px;letter-spacing:1px;color:#bef264;font-weight:800}
+.hn div.lk{background:rgba(0,0,0,.18);border:1px dashed rgba(255,255,255,.22);color:#86efac;font-size:12px;font-weight:700}
+.hn img{width:24px;height:24px;object-fit:contain;vertical-align:middle}
 .inp{position:relative;margin:12px 0}
 .inp input{width:100%;font-size:17px;padding:14px 16px;border-radius:16px;border:2px solid rgba(190,242,100,.45);background:rgba(0,0,0,.25);color:#fff;outline:none}
 .inp input::placeholder{color:#86efac}
@@ -77,17 +82,18 @@ footer{margin-top:18px;text-align:center;font-size:13px;color:#86efac}
 <p class="sub">Bugünün Süper Lig oyuncusunu 6 denemede bul. Her gün yeni bir oyuncu.</p>
 <div class="card">
  <div class="who"><div class="ph" id="ph">❔</div><div><div class="t" id="dn">#1</div><div class="n" id="wn">Bu oyuncu kim?</div></div><div class="left"><b id="lf">6</b>hak kaldı</div></div>
+ <div class="hn" id="hn"></div>
  <div class="inp" id="ib"><input id="q" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Oyuncu adı yaz… (örn. Szymański)"><div class="sug" id="sg" hidden></div></div>
  <div class="hd"><span>TAKIM</span><span>MEVKİ</span><span>UYRUK</span><span>YAŞ</span><span>FORMA</span><span>GOL</span></div>
  <div id="rows"></div>
- <div class="empty" id="em">İlk tahminini yap. Kutular sana ipucu verir 👇<br><span class="lgd" style="background:#22c55e"></span>aynı &nbsp; <span class="lgd" style="background:#eab308"></span>çok yakın &nbsp; ↑↓ daha büyük / küçük</div>
+ <div class="empty" id="em">Yukarıdaki ipuçlarıyla ilk tahminini yap. Her yanlış tahminde yeni bir ipucu açılır 👇<br><span class="lgd" style="background:#22c55e"></span>aynı &nbsp; <span class="lgd" style="background:#eab308"></span>çok yakın &nbsp; ↑↓ daha büyük / küçük</div>
  <div class="end" id="end" hidden></div>
 </div>
 <footer>Veriler: Süper Lig 2026/27 sezonu · <a href="/">Canlı skorlar için ScoreAtlas</a></footer>
 </div>
 <dialog id="dh"><h2 style="margin:0 0 6px">Nasıl oynanır?</h2><ul class="how">
 <li>Her gün bir <b>Süper Lig</b> futbolcusu seçilir. Herkes aynı oyuncuyu arar.</li>
-<li>Bir oyuncu adı yaz ve listeden seç. 6 hakkın var.</li>
+<li>Başta mevki, uyruk ve bu sezonki maç/gol sayısı verilir. Her yanlış tahminde yeni ipucu açılır: yaş, forma no, takım.</li><li>Bir oyuncu adı yaz ve listeden seç. 6 hakkın var.</li>
 <li><span class="lgd" style="background:#22c55e"></span><b>Yeşil</b>: aynı. <span class="lgd" style="background:#eab308"></span><b>Sarı</b>: çok yakın (yaş ±2, forma ±3, gol ±2).</li>
 <li><b>↑</b> aranan oyuncunun değeri daha büyük, <b>↓</b> daha küçük.</li>
 <li>Bitince sonucunu paylaş, cevabı söylemeden arkadaşlarını dene!</li></ul>
@@ -113,7 +119,10 @@ function addRow(g){const r=document.createElement("div");r.className="row";const
  r.innerHTML='<div class="nm'+(g.i===ANS.i?' g':'')+'">'+esc(g.n)+'</div>'+c.map(([k,v])=>'<div class="'+k+'">'+(typeof v==="string"&&v.includes("<")?v:esc(String(v)))+'</div>').join("");$("rows").prepend(r)}
 function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function emo(g){return cells(g).map(([k])=>k==="g"?"🟩":k==="y"?"🟨":"⬛").join("")}
-function render(){$("rows").innerHTML="";st.g.forEach(i=>addRow(P.get(i)));$("lf").textContent=MAX-st.g.length;$("em").hidden=st.g.length>0;
+function hints(){const A=ANS,w=st.g.filter(i=>i!==ANS.i).length,end=st.w||st.g.length>=MAX;
+ const H=[["MEVKİ",A.p,0],["UYRUK",'<span style="font-size:22px">'+A.fl+'</span> '+esc(A.c),0],["BU SEZON",A.ap+" maç · "+A.g+" gol",0],["YAŞ",A.a,1],["FORMA NO",A.no==null?"?":A.no,2],["TAKIM",'<img alt="" src="https://media.api-sports.io/football/teams/'+A.ti+'.png" onerror="this.remove()"> '+esc(A.t),3]];
+ $("hn").innerHTML=H.map(([k,v,n])=>end||w>=n?'<div><small>'+k+'</small>'+(typeof v==="string"&&v.includes("<")?v:esc(String(v)))+'</div>':'<div class="lk"><small>'+k+'</small>🔒 '+(n-w)+' tahmin sonra</div>').join("")}
+function render(){hints();$("rows").innerHTML="";st.g.forEach(i=>addRow(P.get(i)));$("lf").textContent=MAX-st.g.length;$("em").hidden=st.g.length>0;
  const done=st.w||st.g.length>=MAX;$("ib").hidden=done;if(done)fin()}
 function fin(){const A=ANS,w=st.w;$("ph").classList.add("on");$("wn").textContent=A.n;const res=(w?st.g.length:"X")+"/"+MAX;
  const grid=st.g.map(i=>emo(P.get(i))).join("\n");
@@ -124,7 +133,7 @@ function fin(){const A=ANS,w=st.w;$("ph").classList.add("on");$("wn").textConten
 function stats(){const S=LS.get("sa_oy_s",{p:0,w:0,cur:0,best:0,last:""});$("stx").innerHTML=[["Oynanan",S.p],["Kazanma %",S.p?Math.round(100*S.w/S.p):0],["Seri",S.cur],["En iyi seri",S.best]].map(([a,b])=>"<div><b>"+b+"</b>"+a+"</div>").join("");$("ds").showModal()}
 function done(win){const S=LS.get("sa_oy_s",{p:0,w:0,cur:0,best:0,last:""});if(S.last===day)return;const y=new Date(Date.parse(day)-864e5).toISOString().slice(0,10);S.p++;if(win){S.w++;S.cur=S.last===y&&S.cw?S.cur+1:1;S.best=Math.max(S.best,S.cur)}else S.cur=0;S.cw=win;S.last=day;LS.set("sa_oy_s",S)}
 function guess(i){if(st.w||st.g.length>=MAX||st.g.includes(i))return;st.g.push(i);if(i===ANS.i)st.w=1;LS.set("sa_oy_"+day,st);
- $("q").value="";$("sg").hidden=true;addRow(P.get(i));$("lf").textContent=MAX-st.g.length;$("em").hidden=true;
+ $("q").value="";$("sg").hidden=true;addRow(P.get(i));$("lf").textContent=MAX-st.g.length;$("em").hidden=true;hints();
  if(st.w||st.g.length>=MAX){done(!!st.w);$("ib").hidden=true;setTimeout(fin,350)}}
 let sel=0,L=[];
 function sug(){const q=nz($("q").value).trim();const S=$("sg");if(q.length<2){S.hidden=true;return}const ws=q.split(/\s+/);
