@@ -117,6 +117,20 @@ const LOW = [[204, "1. Lig", "1-lig", "TFF 1. Lig"], [205, "2. Lig", "2-lig", "T
   let lt = 0; for (const f of fs.readdirSync(ROOT).filter(f => /^(tr|en|nl)-.+\.html$/.test(f) && !/-club-/.test(f))) { const h = fs.readFileSync(f, "utf8"), m = /<title>([^<]*)<\/title>/.exec(h); if (!m) continue;
     const t = m[1].replace(/&amp;/g, "&"); for (const [fr, re, mk] of LT) { if (!fr.test(f)) continue; const mm = re.exec(t); if (!mm) continue; const h2 = setT(h, mk(mm[1])); if (h2 !== h) { fs.writeFileSync(f, h2); lt++; } } }
   console.log("lig başlığı:", lt);
+  // ---- 2d) Statische inhoud voor Google: trainers-ranglijsten en Nederlanders in het buitenland (JS vervangt het bij bezoekers) ----
+  try { const TR = await (await fetch("https://api.scoreatlas.org/trainers", { headers: { origin: "https://scoreatlas.org", "user-agent": "ScoreAtlas-seo/1.0" } })).json();
+    const PG = [["nl-trainers.html", 203, "nl"], ["tr-trainers.html", 203, "tr"], ["en-trainers.html", 203, "en"], ["nl-eredivisie-trainers.html", 88, "nl"], ["en-premier-league-managers.html", 39, "en"]];
+    const W = { nl: ["punten per wedstrijd", "duels", "sinds"], tr: ["maç başı puan", "maç", "göreve başlama"], en: ["points per game", "games", "since"] };
+    for (const [fn, L, hl] of PG) { if (!fs.existsSync(fn)) continue; const o = (Array.isArray(TR) ? TR : []).find(x => x.id === L); if (!o || !o.teams) continue;
+      const R = o.teams.map(t => ({ t, r: o.rows && o.rows[t.id] })).filter(z => z.r && z.r.c && z.r.p50 != null && (z.r.n50 || 0) >= 15).sort((a, b) => b.r.p50 - a.r.p50); if (R.length < 3) continue;
+      const f2 = v => (+v).toFixed(2).replace(".", hl === "en" ? "." : ",");
+      const st = '<ol class="seo-l">' + R.map(z => `<li><b>${esc(z.r.c)}</b> · ${esc(z.t.n)} · ${f2(z.r.p50)} ${W[hl][0]} (${z.r.n50} ${W[hl][1]}, ${z.r.w}-${z.r.d}-${z.r.l})${z.r.st && !/^9999/.test(z.r.st) ? " · " + W[hl][2] + " " + esc(z.r.st) : ""}</li>`).join("") + "</ol>";
+      const h = fs.readFileSync(fn, "utf8"), h2 = h.replace(/(<div class="ls" id="ls">)[\s\S]*?(<\/div><p class="src">)/, (m, a2, b2) => a2 + st + b2);
+      if (h2 !== h) { fs.writeFileSync(fn, h2); console.log("trainers statisch:", fn, R.length); } } } catch (e) { console.log("trainers statisch mislukt", e.message); }
+  try { const SP = JSON.parse(fs.readFileSync("spelers.json", "utf8")), fn = "nl-nederlanders-in-het-buitenland.html";
+    if (fs.existsSync(fn)) { const by = {}; for (const r of SP.nlb) (by[r[4]] = by[r[4]] || []).push(r);
+      const st = Object.entries(by).sort((a, b) => b[1].length - a[1].length).map(([l, rs]) => `<div class="lgh">${esc(SP.lg[l] || l)} · ${rs.length}</div><div class="card" style="padding:8px 12px"><table class="tb"><tr><th></th><th>Duels</th><th>Goals</th><th>Assists</th></tr>` + rs.sort((a, b) => b[6] - a[6] || b[7] - a[7]).map(r => `<tr><td><b>${esc(r[1])}</b><small>${esc(r[2])}</small></td><td>${r[5]}</td><td><b>${r[6]}</b></td><td>${r[7]}</td></tr>`).join("") + "</table></div>").join("");
+      const h = fs.readFileSync(fn, "utf8"), h2 = h.replace(/<div id="all">[\s\S]*?<\/div>\s*<footer>/, () => `<div id="all">${st}</div>\n<footer>`); if (h2 !== h) { fs.writeFileSync(fn, h2); console.log("nlb statisch:", SP.nlb.length); } } } catch (e) { console.log("nlb statisch mislukt", e.message); }
   // ---- 3) sitemap ----
   let sm = fs.readFileSync("sitemap.xml", "utf8"); const add = made.filter(f => !sm.includes("/" + f + "<"));
   if (add.length) sm = sm.replace("</urlset>", add.map(f => `<url><loc>https://scoreatlas.org/${f}</loc><lastmod>${TODAY}</lastmod><priority>${/club/.test(f) ? "0.6" : "0.7"}</priority></url>`).join("\n") + "\n</urlset>");
