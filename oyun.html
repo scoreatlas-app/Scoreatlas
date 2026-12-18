@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Günün Futbolcusu · Süper Lig oyuncusunu 6 denemede bil | ScoreAtlas</title>
-<meta name="description" content="Her gün yeni bir Süper Lig futbolcusu. Takım, mevki, uyruk, yaş, forma numarası ve gol ipuçlarıyla 6 denemede bul, sonucunu paylaş.">
+<title>Günün Futbolcusu · Süper Lig oyuncusunu 3 denemede bil | ScoreAtlas</title>
+<meta name="description" content="Her gün yeni bir Süper Lig futbolcusu. Takım, mevki, uyruk, yaş, forma numarası ve gol ipuçlarıyla 3 denemede bul, sonucunu paylaş.">
 <link rel="canonical" href="https://scoreatlas.org/oyun.html">
 <meta property="og:title" content="Günün Futbolcusu · ScoreAtlas">
-<meta property="og:description" content="Bugünün Süper Lig futbolcusunu 6 denemede bulabilir misin?">
+<meta property="og:description" content="Bugünün Süper Lig futbolcusunu 3 denemede bulabilir misin?">
 <meta property="og:image" content="https://scoreatlas.org/og-v3.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.png">
@@ -107,7 +107,7 @@ footer{margin-top:18px;text-align:center;font-size:13px;color:#86efac}
 <header><a class="lg" href="/"><b>SA</b>ScoreAtlas</a><div class="hb"><button class="ib" id="bh" aria-label="Nasıl oynanır">?</button><button class="ib" id="bs" aria-label="İstatistik">📊</button></div></header>
 <div class="tag"><i></i>GÜNLÜK OYUN · SÜPER LİG</div>
 <h1>Günün <em>Futbolcusu</em></h1>
-<p class="sub">Bugünün Süper Lig oyuncusunu 6 denemede bul. Her gün yeni bir oyuncu.</p>
+<p class="sub">Bugünün Süper Lig oyuncusunu 3 denemede bul. Her gün yeni bir oyuncu.</p>
 <div class="card">
  <div class="who"><div class="ph" id="ph">❔</div><div><div class="t" id="dn">#1</div><div class="n" id="wn">Bu oyuncu kim?</div><div class="dots" id="dt"></div></div><div class="left"><b id="lf">6</b>hak kaldı</div></div>
  <div id="nmw"></div>
@@ -123,7 +123,7 @@ footer{margin-top:18px;text-align:center;font-size:13px;color:#86efac}
 </div>
 <dialog id="dh"><h2 style="margin:0 0 6px">Nasıl oynanır?</h2><ul class="how">
 <li>Her gün bir <b>Süper Lig</b> futbolcusu seçilir. Herkes aynı oyuncuyu arar.</li>
-<li>Başta mevki, uyruk ve bu sezonki maç/gol sayısı verilir. Her yanlış tahminde yeni ipucu açılır: yaş, forma no, takım.</li><li>Bir oyuncu adı yaz ve listeden seç. 6 hakkın var.</li>
+<li>Başta mevki, uyruk ve bu sezonki maç/gol sayısı verilir. 1. yanlıştan sonra yaş, 2. yanlıştan sonra forma no ve takım açılır.</li><li>Bir oyuncu adı yaz ve listeden seç. 3 hakkın var.</li>
 <li><span class="lgd" style="background:#22c55e"></span><b>Yeşil</b>: aynı. <span class="lgd" style="background:#eab308"></span><b>Sarı</b>: çok yakın (yaş ±2, forma ±3, gol ±2).</li>
 <li><b>↑</b> aranan oyuncunun değeri daha büyük, <b>↓</b> daha küçük.</li>
 <li>Bitince sonucunu paylaş, cevabı söylemeden arkadaşlarını dene!</li></ul>
@@ -132,7 +132,7 @@ footer{margin-top:18px;text-align:center;font-size:13px;color:#86efac}
 <div class="toast" id="to"></div>
 <script>
 (()=>{
-const $=s=>document.getElementById(s),MAX=6;
+const $=s=>document.getElementById(s),MAX=3;
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const nz=s=>(s||"").toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").replace(/ø/g,"o").replace(/ł/g,"l").replace(/ß/g,"ss").replace(/[^a-z0-9 ]/g," ");
 const trDay=()=>new Date(Date.now()+3*36e5).toISOString().slice(0,10);
@@ -150,7 +150,7 @@ function addRow(g){const r=document.createElement("div");r.className="row";const
 function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function emo(g){return cells(g).map(([k])=>k==="g"?"🟩":k==="y"?"🟨":"⬛").join("")}
 function hints(){const A=ANS,w=st.g.filter(i=>i!==ANS.i).length,end=st.w||st.g.length>=MAX;$("dt").innerHTML=Array.from({length:MAX},(_,k)=>"<i class=\""+(k<st.g.length?(st.g[k]===A.i?"k":"u"):"")+"\"></i>").join("");
- const H=[["🎽 MEVKİ",A.p,0],["🌍 UYRUK",'<span style="font-size:22px">'+A.fl+'</span> '+esc(A.c),0],["📊 BU SEZON",A.ap+" maç<br>"+A.g+" gol",0],["🎂 YAŞ",A.a,1],["👕 FORMA NO",A.no==null?"?":A.no,2],["🏟️ TAKIM",'<img alt="" src="https://media.api-sports.io/football/teams/'+A.ti+'.png" onerror="this.remove()"> '+esc(A.t),3]];
+ const H=[["🎽 MEVKİ",A.p,0],["🌍 UYRUK",'<span style="font-size:22px">'+A.fl+'</span> '+esc(A.c),0],["📊 BU SEZON",A.ap+" maç<br>"+A.g+" gol",0],["🎂 YAŞ",A.a,1],["👕 FORMA NO",A.no==null?"?":A.no,2],["🏟️ TAKIM",'<img alt="" src="https://media.api-sports.io/football/teams/'+A.ti+'.png" onerror="this.remove()"> '+esc(A.t),2]];
  $("hn").innerHTML=H.map(([k,v,n])=>end||w>=n?'<div><small>'+k+'</small>'+(typeof v==="string"&&v.includes("<")?v:esc(String(v)))+'</div>':'<div class="lk"><small>'+k+'</small>🔒 '+(n-w)+' tahmin sonra</div>').join("")}
 
 const API="https://api.scoreatlas.org";
@@ -165,16 +165,16 @@ async function send(){if(st.sent||day!==trDay())return;const n=getName();if(!n){
  try{const r=await (await fetch(API+"/oyun/score",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({d:day,id:myId,n,g:st.g,ms:(st.te||Date.now())-(st.t0||Date.now())})})).json();
   if(r.e==="name"){LS.set("sa_oy_name","");nameBox(1);toast("Bu isim kullanılamaz");return}if(r.ok){st.sent=1;if(r.r)st.rank=r.r;LS.set("sa_oy_"+day,st);const e=$("rk");if(e)e.textContent=r.r?"🏆 Bugün sıralamada "+r.r+". oldun":"✅ Sonucun kaydedildi";board()}}catch(e){}}
 async function board(){try{const r=await (await fetch(API+"/oyun/top?d="+day+"&me="+myId)).json();
- if(!r.open){$("lbm").textContent="Sıralama birazdan açılıyor. Oyunu bitir, ismin listede yerini alsın · her gece 00:00'da yenilenir";$("lbl").innerHTML=r.champ?'<div class="chp">👑 Dünün şampiyonu: <b>'+esc(r.champ.n)+'</b> · '+r.champ.s+'/6 · '+fmt(r.champ.ms)+'</div>':'';return}
+ if(!r.open){$("lbm").textContent="Sıralama birazdan açılıyor. Oyunu bitir, ismin listede yerini alsın · her gece 00:00'da yenilenir";$("lbl").innerHTML=r.champ?'<div class="chp">👑 Dünün şampiyonu: <b>'+esc(r.champ.n)+'</b> · '+r.champ.s+'/3 · '+fmt(r.champ.ms)+'</div>':'';return}
  $("lbm").textContent=r.c+" kişi oynadı · "+r.w+" kişi buldu · her gece 00:00'da yenilenir";
- const row=x=>'<div class="lr'+(x.r<=3&&x.s<7?" p"+x.r:"")+(x.me?" me":"")+(x.s>6?" ls":"")+'"><span class="k">'+(x.s<7?(["🥇","🥈","🥉"][x.r-1]||x.r):x.r)+'</span><span class="nn">'+esc(x.n)+'</span><span class="sc">'+(x.s<7?x.s+"/6":"X/6")+'</span><span class="tm">'+fmt(x.ms)+'</span></div>';
- $("lbl").innerHTML=(r.champ?'<div class="chp">👑 Dünün şampiyonu: <b>'+esc(r.champ.n)+'</b> · '+r.champ.s+'/6 · '+fmt(r.champ.ms)+'</div>':'')+r.top.map(row).join("")+(r.mine?'<div style="text-align:center;color:#86efac;margin:2px 0 6px">…</div>'+row(r.mine):"")}catch(e){$("lbm").textContent="Sıralama yüklenemedi"}}
+ const row=x=>'<div class="lr'+(x.r<=3&&x.s<7?" p"+x.r:"")+(x.me?" me":"")+(x.s>6?" ls":"")+'"><span class="k">'+(x.s<7?(["🥇","🥈","🥉"][x.r-1]||x.r):x.r)+'</span><span class="nn">'+esc(x.n)+'</span><span class="sc">'+(x.s<7?x.s+"/3":"X/3")+'</span><span class="tm">'+fmt(x.ms)+'</span></div>';
+ $("lbl").innerHTML=(r.champ?'<div class="chp">👑 Dünün şampiyonu: <b>'+esc(r.champ.n)+'</b> · '+r.champ.s+'/3 · '+fmt(r.champ.ms)+'</div>':'')+r.top.map(row).join("")+(r.mine?'<div style="text-align:center;color:#86efac;margin:2px 0 6px">…</div>'+row(r.mine):"")}catch(e){$("lbm").textContent="Sıralama yüklenemedi"}}
 function render(){hints();$("rows").innerHTML="";st.g.forEach(i=>addRow(P.get(i)));$("lf").textContent=MAX-st.g.length;$("em").hidden=st.g.length>0;
  const done=st.w||st.g.length>=MAX;$("ib").hidden=done;if(done)fin()}
 function fin(){const A=ANS,w=st.w;$("ph").classList.add("on");$("wn").textContent=A.n;const res=(w?st.g.length:"X")+"/"+MAX;
  const grid=st.g.map(i=>emo(P.get(i))).join("\n");
  const share="⚽ ScoreAtlas · Günün Futbolcusu #"+N+" · "+res+(st.rank?" · 🏆 "+st.rank+".":"")+"\n"+grid+"\nscoreatlas.org/oyun.html";
- $("end").hidden=false;$("end").innerHTML='<h2>'+(w?["Efsane! 🤯","Harika! 🔥","Çok iyi! 👏","Güzel! 💪","Az kalsın! 😅","Son anda! 😮‍💨"][st.g.length-1]:"Bu sefer olmadı 😔")+'</h2><div>Günün futbolcusu: <b>'+esc(A.n)+'</b> · '+esc(A.t)+'</div><div id="rk" style="margin-top:6px;font-weight:800;color:#bef264">'+(st.rank?'🏆 Bugün sıralamada '+st.rank+'. oldun':'')+'</div><div class="grid">'+grid.replace(/\n/g,"<br>")+'</div><button class="btn b1" id="sh">📤 Sonucu paylaş</button><a class="btn b2" target="_blank" rel="noopener" href="https://x.com/intent/post?text='+encodeURIComponent(share)+'">𝕏 Paylaş</a><div class="nx" id="nx"></div>';
+ $("end").hidden=false;$("end").innerHTML='<h2>'+(w?["Efsane! 🤯","Harika! 🔥","Son anda! 😮‍💨"][st.g.length-1]:"Bu sefer olmadı 😔")+'</h2><div>Günün futbolcusu: <b>'+esc(A.n)+'</b> · '+esc(A.t)+'</div><div id="rk" style="margin-top:6px;font-weight:800;color:#bef264">'+(st.rank?'🏆 Bugün sıralamada '+st.rank+'. oldun':'')+'</div><div class="grid">'+grid.replace(/\n/g,"<br>")+'</div><button class="btn b1" id="sh">📤 Sonucu paylaş</button><a class="btn b2" target="_blank" rel="noopener" href="https://x.com/intent/post?text='+encodeURIComponent(share)+'">𝕏 Paylaş</a><div class="nx" id="nx"></div>';
  $("sh").onclick=async()=>{try{if(navigator.share){await navigator.share({text:share});return}}catch(e){if(e&&e.name==="AbortError")return}try{await navigator.clipboard.writeText(share);toast("Kopyalandı ✅")}catch(e){prompt("Kopyala:",share)}};
  const tick=()=>{const n=new Date(Date.now()+3*36e5),ms=864e5-(n.getUTCHours()*36e5+n.getUTCMinutes()*6e4+n.getUTCSeconds()*1e3),h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);const e=$("nx");if(e)e.textContent="Yeni oyuncu: "+h+" sa "+m+" dk "+s+" sn sonra";};tick();clearInterval(window._tk);window._tk=setInterval(tick,1000)}
 function stats(){const S=LS.get("sa_oy_s",{p:0,w:0,cur:0,best:0,last:""});$("stx").innerHTML=[["Oynanan",S.p],["Kazanma %",S.p?Math.round(100*S.w/S.p):0],["Seri",S.cur],["En iyi seri",S.best]].map(([a,b])=>"<div><b>"+b+"</b>"+a+"</div>").join("");$("ds").showModal()}
@@ -192,7 +192,7 @@ $("q").addEventListener("keydown",e=>{const S=$("sg");if(S.hidden||!L.length)ret
 $("sg").addEventListener("pointerdown",e=>{const d=e.target.closest("[data-i]");if(d){e.preventDefault();guess(+d.dataset.i)}});
 document.addEventListener("click",e=>{if(!$("ib").contains(e.target))$("sg").hidden=true});
 $("bh").onclick=()=>$("dh").showModal();$("bs").onclick=stats;
-fetch("/oyun.json?v=1").then(r=>r.json()).then(J=>{D=J.pl.map(pl);P=new Map(D.map(p=>[p.i,p]));
+fetch("/oyun.json?v=2").then(r=>r.json()).then(J=>{D=J.pl.map(pl);P=new Map(D.map(p=>[p.i,p]));
  const qd=new URLSearchParams(location.search).get("d");day=/^\d{4}-\d\d-\d\d$/.test(qd||"")?qd:trDay();
  N=Math.max(1,Math.round((Date.parse(day)-Date.parse(J.start))/864e5)+1);ANS=P.get(J.pool[(N-1)%J.pool.length]);
  $("dn").textContent="#"+N+" · "+new Date(Date.parse(day)).toLocaleDateString("tr-TR",{day:"numeric",month:"long",timeZone:"UTC"});
