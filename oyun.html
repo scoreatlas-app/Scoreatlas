@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Günün Futbolcusu · Süper Lig oyuncusunu 6 denemede bil | ScoreAtlas</title>
+<meta name="description" content="Her gün yeni bir Süper Lig futbolcusu. Takım, mevki, uyruk, yaş, forma numarası ve gol ipuçlarıyla 6 denemede bul, sonucunu paylaş.">
+<link rel="canonical" href="https://scoreatlas.org/oyun.html">
+<meta property="og:title" content="Günün Futbolcusu · ScoreAtlas">
+<meta property="og:description" content="Bugünün Süper Lig futbolcusunu 6 denemede bulabilir misin?">
+<meta property="og:image" content="https://scoreatlas.org/og-v3.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.png">
+<meta name="theme-color" content="#064e3b">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#ecfdf5;
+background:radial-gradient(900px 500px at 85% -10%,rgba(45,212,191,.25),transparent 60%),radial-gradient(700px 500px at -10% 30%,rgba(132,204,22,.18),transparent 60%),linear-gradient(160deg,#022c22,#064e3b 45%,#065f46)}
+a{color:#bef264}
+.w{max-width:720px;margin:0 auto;padding:14px 14px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lg{display:flex;align-items:center;gap:9px;color:#fff;text-decoration:none;font-weight:800;font-size:19px}
+.lg b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#22c55e,#14b8a6);font-size:14px}
+.hb{display:flex;gap:8px}
+.ib{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;padding:7px 11px;font-size:15px;font-weight:700;cursor:pointer}
+h1{font-size:30px;line-height:1.15;margin:18px 0 4px;font-weight:900}
+h1 em{font-style:normal;background:linear-gradient(90deg,#4ade80,#bef264);-webkit-background-clip:text;color:transparent}
+.sub{color:#a7f3d0;font-size:15px;margin:0 0 14px}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:14px}
+.who{display:flex;align-items:center;gap:14px}
+.ph{width:74px;height:74px;border-radius:18px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.15);overflow:hidden;flex:none;display:grid;place-items:center;font-size:34px}
+.ph img{width:100%;height:100%;object-fit:cover;filter:brightness(0) saturate(0);opacity:.55;transition:filter .6s,opacity .6s}
+.ph.on img{filter:none;opacity:1}
+.who .t{font-size:14px;color:#a7f3d0}.who .n{font-size:21px;font-weight:900}
+.left{margin-left:auto;text-align:right;font-size:13px;color:#a7f3d0}.left b{display:block;font-size:26px;color:#fff}
+.inp{position:relative;margin:12px 0}
+.inp input{width:100%;font-size:17px;padding:14px 16px;border-radius:16px;border:2px solid rgba(190,242,100,.45);background:rgba(0,0,0,.25);color:#fff;outline:none}
+.inp input::placeholder{color:#86efac}
+.inp input:focus{border-color:#bef264}
+.sug{position:absolute;left:0;right:0;top:100%;margin-top:6px;background:#053b2c;border:1px solid rgba(255,255,255,.18);border-radius:14px;overflow:hidden;z-index:5;box-shadow:0 18px 40px rgba(0,0,0,.45);max-height:330px;overflow-y:auto}
+.sug div{padding:11px 14px;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+.sug div:hover,.sug div.on{background:rgba(132,204,22,.22)}
+.sug small{color:#86efac;white-space:nowrap}
+.hd,.row{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.hd{font-size:11px;letter-spacing:.5px;color:#86efac;font-weight:800;text-align:center;margin:6px 0 5px}
+.row{margin-bottom:10px;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.row>div{border-radius:11px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:12.5px;font-weight:700;line-height:1.15;padding:4px 3px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);overflow:hidden}
+.row>div.nm{grid-column:1/-1;min-height:0;flex-direction:row;justify-content:flex-start;text-align:left;font-size:15px;font-weight:800;padding:6px 10px;background:none;border:none}.row>div.nm.g{background:none;border:none;color:#bef264}
+.row>div img{width:30px;height:30px;object-fit:contain}.row>div .fl{font-size:28px;line-height:1}.row>div .ab{font-size:16px;font-weight:900}.row>div small{font-size:10px;opacity:.85;font-weight:600;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row>div.g{background:linear-gradient(160deg,#22c55e,#16a34a);border-color:#4ade80;color:#fff}
+.row>div.y{background:linear-gradient(160deg,#eab308,#ca8a04);border-color:#facc15;color:#1a1a00}
+.row>div i{font-style:normal;font-size:15px}
+.empty{color:#86efac;text-align:center;font-size:14px;padding:16px 0 6px}
+.end{text-align:center;padding:6px 0 2px}
+.end h2{margin:6px 0 4px;font-size:24px}
+.grid{font-size:20px;line-height:1.25;margin:8px 0;letter-spacing:1px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:14px;padding:13px 20px;font-size:16px;font-weight:800;cursor:pointer;margin:5px}
+.b1{background:linear-gradient(90deg,#4ade80,#bef264);color:#052e16}.b2{background:#000;color:#fff;border:1px solid rgba(255,255,255,.25)}
+.nx{color:#a7f3d0;font-size:14px;margin-top:8px}
+.st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.st div{background:rgba(0,0,0,.2);border-radius:12px;padding:8px 4px;text-align:center;font-size:11.5px;color:#a7f3d0}.st b{display:block;font-size:20px;color:#fff}
+.how{font-size:14.5px;color:#d1fae5}.how li{margin:5px 0}
+.lgd{display:inline-block;width:13px;height:13px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+dialog{border:none;border-radius:20px;background:#053b2c;color:#ecfdf5;max-width:440px;width:92%;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#fff;color:#052e16;font-weight:800;padding:10px 16px;border-radius:12px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+footer{margin-top:18px;text-align:center;font-size:13px;color:#86efac}
+@media(max-width:420px){h1{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="w">
+<header><a class="lg" href="/"><b>SA</b>ScoreAtlas</a><div class="hb"><button class="ib" id="bh" aria-label="Nasıl oynanır">?</button><button class="ib" id="bs" aria-label="İstatistik">📊</button></div></header>
+<h1>Günün <em>Futbolcusu</em></h1>
+<p class="sub">Bugünün Süper Lig oyuncusunu 6 denemede bul. Her gün yeni bir oyuncu.</p>
+<div class="card">
+ <div class="who"><div class="ph" id="ph">❔</div><div><div class="t" id="dn">#1</div><div class="n" id="wn">Bu oyuncu kim?</div></div><div class="left"><b id="lf">6</b>hak kaldı</div></div>
+ <div class="inp" id="ib"><input id="q" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Oyuncu adı yaz… (örn. Szymański)"><div class="sug" id="sg" hidden></div></div>
+ <div class="hd"><span>TAKIM</span><span>MEVKİ</span><span>UYRUK</span><span>YAŞ</span><span>FORMA</span><span>GOL</span></div>
+ <div id="rows"></div>
+ <div class="empty" id="em">İlk tahminini yap. Kutular sana ipucu verir 👇<br><span class="lgd" style="background:#22c55e"></span>aynı &nbsp; <span class="lgd" style="background:#eab308"></span>çok yakın &nbsp; ↑↓ daha büyük / küçük</div>
+ <div class="end" id="end" hidden></div>
+</div>
+<footer>Veriler: Süper Lig 2026/27 sezonu · <a href="/">Canlı skorlar için ScoreAtlas</a></footer>
+</div>
+<dialog id="dh"><h2 style="margin:0 0 6px">Nasıl oynanır?</h2><ul class="how">
+<li>Her gün bir <b>Süper Lig</b> futbolcusu seçilir. Herkes aynı oyuncuyu arar.</li>
+<li>Bir oyuncu adı yaz ve listeden seç. 6 hakkın var.</li>
+<li><span class="lgd" style="background:#22c55e"></span><b>Yeşil</b>: aynı. <span class="lgd" style="background:#eab308"></span><b>Sarı</b>: çok yakın (yaş ±2, forma ±3, gol ±2).</li>
+<li><b>↑</b> aranan oyuncunun değeri daha büyük, <b>↓</b> daha küçük.</li>
+<li>Bitince sonucunu paylaş, cevabı söylemeden arkadaşlarını dene!</li></ul>
+<button class="btn b1" onclick="this.closest('dialog').close()">Başla</button></dialog>
+<dialog id="ds"><h2 style="margin:0 0 6px">İstatistiklerin</h2><div class="st" id="stx"></div><div style="text-align:right;margin-top:14px"><button class="btn b2" onclick="this.closest('dialog').close()">Kapat</button></div></dialog>
+<div class="toast" id="to"></div>
+<script>
+(()=>{
+const $=s=>document.getElementById(s),MAX=6;
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const nz=s=>(s||"").toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").replace(/ø/g,"o").replace(/ł/g,"l").replace(/ß/g,"ss").replace(/[^a-z0-9 ]/g," ");
+const trDay=()=>new Date(Date.now()+3*36e5).toISOString().slice(0,10);
+let D,P,ANS,N,day,st,toT;
+function toast(t){const e=$("to");e.textContent=t;e.classList.add("on");clearTimeout(toT);toT=setTimeout(()=>e.classList.remove("on"),1800)}
+function pl(a){return{i:a[0],n:a[1],f:a[2],t:a[3],ti:a[4],p:a[5],c:a[6],a:a[7],no:a[8],g:a[9],ap:a[10],fl:a[11],s:nz(a[1]+" "+a[2]+" "+a[3])}}
+function cmpNum(x,y,close){if(x==null||y==null)return["",x==null?"?":x];if(x===y)return["g",x];return[Math.abs(x-y)<=close?"y":"",x+" <i>"+(y>x?"↑":"↓")+"</i>"]}
+function cells(g){const A=ANS;return[
+ [g.ti===A.ti?"g":"",'<img alt="" src="https://media.api-sports.io/football/teams/'+g.ti+'.png" onerror="this.replaceWith(document.createTextNode(\''+esc(g.t.slice(0,3).toUpperCase())+'\'))"><small>'+esc(g.t)+'</small>'],
+ [g.p===A.p?"g":"",'<span class="ab">'+({"Kaleci":"KL","Defans":"DF","Orta saha":"OS","Forvet":"FV"}[g.p]||"?")+'</span><small>'+esc(g.p==="Orta saha"?"Orta":g.p)+'</small>'],
+ [g.c===A.c?"g":"",'<span class="fl">'+g.fl+'</span><small>'+esc(g.c)+'</small>'],
+ cmpNum(g.a,A.a,2),cmpNum(g.no,A.no,3),cmpNum(g.g,A.g,2)]}
+function addRow(g){const r=document.createElement("div");r.className="row";const c=cells(g);
+ r.innerHTML='<div class="nm'+(g.i===ANS.i?' g':'')+'">'+esc(g.n)+'</div>'+c.map(([k,v])=>'<div class="'+k+'">'+(typeof v==="string"&&v.includes("<")?v:esc(String(v)))+'</div>').join("");$("rows").prepend(r)}
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function emo(g){return cells(g).map(([k])=>k==="g"?"🟩":k==="y"?"🟨":"⬛").join("")}
+function render(){$("rows").innerHTML="";st.g.forEach(i=>addRow(P.get(i)));$("lf").textContent=MAX-st.g.length;$("em").hidden=st.g.length>0;
+ const done=st.w||st.g.length>=MAX;$("ib").hidden=done;if(done)fin()}
+function fin(){const A=ANS,w=st.w;$("ph").classList.add("on");$("wn").textContent=A.n;const res=(w?st.g.length:"X")+"/"+MAX;
+ const grid=st.g.map(i=>emo(P.get(i))).join("\n");
+ const share="⚽ ScoreAtlas · Günün Futbolcusu #"+N+" · "+res+"\n"+grid+"\nscoreatlas.org/oyun.html";
+ $("end").hidden=false;$("end").innerHTML='<h2>'+(w?["Efsane! 🤯","Harika! 🔥","Çok iyi! 👏","Güzel! 💪","Az kalsın! 😅","Son anda! 😮‍💨"][st.g.length-1]:"Bu sefer olmadı 😔")+'</h2><div>Günün futbolcusu: <b>'+esc(A.n)+'</b> · '+esc(A.t)+'</div><div class="grid">'+grid.replace(/\n/g,"<br>")+'</div><button class="btn b1" id="sh">📤 Sonucu paylaş</button><a class="btn b2" target="_blank" rel="noopener" href="https://x.com/intent/post?text='+encodeURIComponent(share)+'">𝕏 Paylaş</a><div class="nx" id="nx"></div>';
+ $("sh").onclick=async()=>{try{if(navigator.share){await navigator.share({text:share});return}}catch(e){if(e&&e.name==="AbortError")return}try{await navigator.clipboard.writeText(share);toast("Kopyalandı ✅")}catch(e){prompt("Kopyala:",share)}};
+ const tick=()=>{const n=new Date(Date.now()+3*36e5),ms=864e5-(n.getUTCHours()*36e5+n.getUTCMinutes()*6e4+n.getUTCSeconds()*1e3),h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);const e=$("nx");if(e)e.textContent="Yeni oyuncu: "+h+" sa "+m+" dk "+s+" sn sonra";};tick();clearInterval(window._tk);window._tk=setInterval(tick,1000)}
+function stats(){const S=LS.get("sa_oy_s",{p:0,w:0,cur:0,best:0,last:""});$("stx").innerHTML=[["Oynanan",S.p],["Kazanma %",S.p?Math.round(100*S.w/S.p):0],["Seri",S.cur],["En iyi seri",S.best]].map(([a,b])=>"<div><b>"+b+"</b>"+a+"</div>").join("");$("ds").showModal()}
+function done(win){const S=LS.get("sa_oy_s",{p:0,w:0,cur:0,best:0,last:""});if(S.last===day)return;const y=new Date(Date.parse(day)-864e5).toISOString().slice(0,10);S.p++;if(win){S.w++;S.cur=S.last===y&&S.cw?S.cur+1:1;S.best=Math.max(S.best,S.cur)}else S.cur=0;S.cw=win;S.last=day;LS.set("sa_oy_s",S)}
+function guess(i){if(st.w||st.g.length>=MAX||st.g.includes(i))return;st.g.push(i);if(i===ANS.i)st.w=1;LS.set("sa_oy_"+day,st);
+ $("q").value="";$("sg").hidden=true;addRow(P.get(i));$("lf").textContent=MAX-st.g.length;$("em").hidden=true;
+ if(st.w||st.g.length>=MAX){done(!!st.w);$("ib").hidden=true;setTimeout(fin,350)}}
+let sel=0,L=[];
+function sug(){const q=nz($("q").value).trim();const S=$("sg");if(q.length<2){S.hidden=true;return}const ws=q.split(/\s+/);
+ L=D.filter(p=>!st.g.includes(p.i)&&ws.every(w=>p.s.split(" ").some(x=>x.startsWith(w)))).sort((a,b)=>b.ap-a.ap).slice(0,8);sel=0;
+ if(!L.length){S.innerHTML='<div style="cursor:default;color:#86efac">Oyuncu bulunamadı</div>';S.hidden=false;return}
+ S.innerHTML=L.map((p,k)=>'<div data-i="'+p.i+'" class="'+(k===0?"on":"")+'"><span>'+esc(p.n)+'</span><small>'+esc(p.t)+'</small></div>').join("");S.hidden=false}
+$("q").addEventListener("input",sug);
+$("q").addEventListener("keydown",e=>{const S=$("sg");if(S.hidden||!L.length)return;if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();sel=(sel+(e.key==="ArrowDown"?1:L.length-1))%L.length;[...S.children].forEach((d,k)=>d.classList.toggle("on",k===sel))}else if(e.key==="Enter"){e.preventDefault();guess(L[sel].i)}});
+$("sg").addEventListener("pointerdown",e=>{const d=e.target.closest("[data-i]");if(d){e.preventDefault();guess(+d.dataset.i)}});
+document.addEventListener("click",e=>{if(!$("ib").contains(e.target))$("sg").hidden=true});
+$("bh").onclick=()=>$("dh").showModal();$("bs").onclick=stats;
+fetch("/oyun.json?v=1").then(r=>r.json()).then(J=>{D=J.pl.map(pl);P=new Map(D.map(p=>[p.i,p]));
+ const qd=new URLSearchParams(location.search).get("d");day=/^\d{4}-\d\d-\d\d$/.test(qd||"")?qd:trDay();
+ N=Math.max(1,Math.round((Date.parse(day)-Date.parse(J.start))/864e5)+1);ANS=P.get(J.pool[(N-1)%J.pool.length]);
+ $("dn").textContent="#"+N+" · "+new Date(Date.parse(day)).toLocaleDateString("tr-TR",{day:"numeric",month:"long",timeZone:"UTC"});
+ $("ph").innerHTML='<img alt="" src="https://media.api-sports.io/football/players/'+ANS.i+'.png" onerror="this.parentNode.textContent=\'❔\'">';
+ st=LS.get("sa_oy_"+day,{g:[],w:0});render();if(!LS.get("sa_oy_seen",0)){LS.set("sa_oy_seen",1);$("dh").showModal()}
+}).catch(()=>{$("wn").textContent="Yüklenemedi, sayfayı yenile"});
+})();
+</script>
+</body>
+</html>
