@@ -7,7 +7,7 @@
 <meta name="description" content="Her gün yeni bir Süper Lig futbolcusu. Takım, mevki, uyruk, yaş, forma numarası ve gol ipuçlarıyla 3 denemede bul, sonucunu paylaş.">
 <link rel="canonical" href="https://scoreatlas.org/oyun.html">
 <meta property="og:title" content="Günün Futbolcusu · ScoreAtlas">
-<meta property="og:description" content="Bugünün Süper Lig futbolcusunu 3 denemede bulabilir misin?">
+<meta property="og:description" content="Bugünün futbolcusunu 3 denemede bulabilir misin?">
 <meta property="og:image" content="https://scoreatlas.org/og-v3.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.png">
@@ -48,6 +48,7 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#4ade80,#bef264);-webki
 .hn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .hn div{border-radius:15px;padding:9px 6px;text-align:center;background:linear-gradient(160deg,rgba(74,222,128,.2),rgba(20,184,166,.08));border:1px solid rgba(74,222,128,.45);font-size:15.5px;font-weight:800;min-height:66px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;line-height:1.2;animation:in .4s ease}
 .hn div small{font-size:10.5px;letter-spacing:1px;color:#bef264;font-weight:800}
+.hn div:last-child{grid-column:1/-1}
 .hn div.lk{background:rgba(0,0,0,.2);border:1px dashed rgba(255,255,255,.2);color:#86efac;font-size:12px;font-weight:700}
 .hn img{width:26px;height:26px;object-fit:contain;vertical-align:middle}
 .inp{position:relative;margin:14px 0 4px}
@@ -105,25 +106,25 @@ footer{margin-top:18px;text-align:center;font-size:13px;color:#86efac}
 <div class="bgx"><i class="g1"></i><i class="g2"></i><i class="g3"></i><b class="r1"></b><b class="r2"></b><u></u></div>
 <div class="w">
 <header><a class="lg" href="/"><b>SA</b>ScoreAtlas</a><div class="hb"><button class="ib" id="bh" aria-label="Nasıl oynanır">?</button><button class="ib" id="bs" aria-label="İstatistik">📊</button></div></header>
-<div class="tag"><i></i>GÜNLÜK OYUN · SÜPER LİG</div>
+<div class="tag"><i></i>GÜNLÜK OYUN · 6 LİG</div>
 <h1>Günün <em>Futbolcusu</em></h1>
-<p class="sub">Bugünün Süper Lig oyuncusunu 3 denemede bul. Her gün yeni bir oyuncu.</p>
+<p class="sub">Bugünün futbolcusunu 3 denemede bul. Süper Lig, Premier Lig, Serie A, Bundesliga, Ligue 1 ve La Liga’dan her gün yeni bir oyuncu.</p>
 <div class="card">
  <div class="who"><div class="ph" id="ph">❔</div><div><div class="t" id="dn">#1</div><div class="n" id="wn">Bu oyuncu kim?</div><div class="dots" id="dt"></div></div><div class="left"><b id="lf">6</b>hak kaldı</div></div>
  <div id="nmw"></div>
  <div class="sec">İPUÇLARI</div><div class="hn" id="hn"></div>
  <div class="inp" id="ib"><input id="q" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Oyuncu adı yaz… (örn. Szymański)"><div class="sug" id="sg" hidden></div></div>
- <div class="sec" id="tsec">TAHMİNLERİN</div><div class="hd"><span>TAKIM</span><span>MEVKİ</span><span>UYRUK</span><span>YAŞ</span><span>FORMA</span><span>GOL</span></div>
+ <div class="sec" id="tsec">TAHMİNLERİN</div><div class="hd"><span>TAKIM</span><span>LİG</span><span>MEVKİ</span><span>UYRUK</span><span>YAŞ</span><span>GOL</span></div>
  <div id="rows"></div>
  <div class="empty" id="em">Yukarıdaki ipuçlarıyla ilk tahminini yap. Her yanlış tahminde yeni bir ipucu açılır 👇<br><span class="lgd" style="background:#22c55e"></span>aynı &nbsp; <span class="lgd" style="background:#eab308"></span>çok yakın &nbsp; ↑↓ daha büyük / küçük</div>
  <div class="end" id="end" hidden></div>
 </div>
 <div class="card lb" id="lb"><h3>🏆 Bugünün Sıralaması</h3><div class="lm" id="lbm">Yükleniyor…</div><div id="lbl"></div></div>
-<footer>Veriler: Süper Lig 2026/27 sezonu · <a href="/">Canlı skorlar için ScoreAtlas</a></footer>
+<footer>Veriler: 2026/27 sezonu · <a href="/">Canlı skorlar için ScoreAtlas</a></footer>
 </div>
 <dialog id="dh"><h2 style="margin:0 0 6px">Nasıl oynanır?</h2><ul class="how">
-<li>Her gün bir <b>Süper Lig</b> futbolcusu seçilir. Herkes aynı oyuncuyu arar.</li>
-<li>Başta mevki, uyruk ve bu sezonki maç/gol sayısı verilir. 1. yanlıştan sonra yaş, 2. yanlıştan sonra forma no ve takım açılır.</li><li>Bir oyuncu adı yaz ve listeden seç. 3 hakkın var.</li>
+<li>Her gün <b>Süper Lig</b> ya da Avrupa’nın 5 büyük liginden bir futbolcu seçilir. Herkes aynı oyuncuyu arar.</li>
+<li>Başta lig, mevki, uyruk ve bu sezonki maç/gol sayısı verilir. 1. yanlıştan sonra yaş ve forma no, 2. yanlıştan sonra takım açılır.</li><li>Bir oyuncu adı yaz ve listeden seç. 3 hakkın var.</li>
 <li><span class="lgd" style="background:#22c55e"></span><b>Yeşil</b>: aynı. <span class="lgd" style="background:#eab308"></span><b>Sarı</b>: çok yakın (yaş ±2, forma ±3, gol ±2).</li>
 <li><b>↑</b> aranan oyuncunun değeri daha büyük, <b>↓</b> daha küçük.</li>
 <li>Bitince sonucunu paylaş, cevabı söylemeden arkadaşlarını dene!</li></ul>
@@ -138,19 +139,20 @@ const nz=s=>(s||"").toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u
 const trDay=()=>new Date(Date.now()+3*36e5).toISOString().slice(0,10);
 let D,P,ANS,N,day,st,toT;
 function toast(t){const e=$("to");e.textContent=t;e.classList.add("on");clearTimeout(toT);toT=setTimeout(()=>e.classList.remove("on"),1800)}
-function pl(a){return{i:a[0],n:a[1],f:a[2],t:a[3],ti:a[4],p:a[5],c:a[6],a:a[7],no:a[8],g:a[9],ap:a[10],fl:a[11],s:nz(a[1]+" "+a[2]+" "+a[3])}}
+function pl(a){return{i:a[0],n:a[1],f:a[2],t:a[3],ti:a[4],p:a[5],c:a[6],a:a[7],no:a[8],g:a[9],ap:a[10],fl:a[11],l:a[12],s:nz(a[1]+" "+a[2]+" "+a[3])}}
 function cmpNum(x,y,close){if(x==null||y==null)return["",x==null?"?":x];if(x===y)return["g",x];return[Math.abs(x-y)<=close?"y":"",x+" <i>"+(y>x?"↑":"↓")+"</i>"]}
 function cells(g){const A=ANS;return[
  [g.ti===A.ti?"g":"",'<img alt="" src="https://media.api-sports.io/football/teams/'+g.ti+'.png" onerror="this.replaceWith(document.createTextNode(\''+esc(g.t.slice(0,3).toUpperCase())+'\'))"><small>'+esc(g.t)+'</small>'],
+ [g.l===A.l?"g":"",'<span class="ab" style="font-size:12px">'+esc(({"Süper Lig":"TR","Premier Lig":"ENG","Serie A":"ITA","Bundesliga":"GER","Ligue 1":"FRA","La Liga":"ESP"})[g.l]||g.l)+'</span><small>'+esc(g.l)+'</small>'],
  [g.p===A.p?"g":"",'<span class="ab">'+({"Kaleci":"KL","Defans":"DF","Orta saha":"OS","Forvet":"FV"}[g.p]||"?")+'</span><small>'+esc(g.p==="Orta saha"?"Orta":g.p)+'</small>'],
  [g.c===A.c?"g":"",'<span class="fl">'+g.fl+'</span><small>'+esc(g.c)+'</small>'],
- cmpNum(g.a,A.a,2),cmpNum(g.no,A.no,3),cmpNum(g.g,A.g,2)]}
+ cmpNum(g.a,A.a,2),cmpNum(g.g,A.g,2)]}
 function addRow(g){const r=document.createElement("div");r.className="row";const c=cells(g);
  r.innerHTML='<div class="nm'+(g.i===ANS.i?' g':'')+'">'+esc(g.n)+'</div>'+c.map(([k,v])=>'<div class="'+k+'">'+(typeof v==="string"&&v.includes("<")?v:esc(String(v)))+'</div>').join("");$("rows").prepend(r)}
 function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function emo(g){return cells(g).map(([k])=>k==="g"?"🟩":k==="y"?"🟨":"⬛").join("")}
 function hints(){const A=ANS,w=st.g.filter(i=>i!==ANS.i).length,end=st.w||st.g.length>=MAX;$("dt").innerHTML=Array.from({length:MAX},(_,k)=>"<i class=\""+(k<st.g.length?(st.g[k]===A.i?"k":"u"):"")+"\"></i>").join("");
- const H=[["🎽 MEVKİ",A.p,0],["🌍 UYRUK",'<span style="font-size:22px">'+A.fl+'</span> '+esc(A.c),0],["📊 BU SEZON",A.ap+" maç<br>"+A.g+" gol",0],["🎂 YAŞ",A.a,1],["👕 FORMA NO",A.no==null?"?":A.no,2],["🏟️ TAKIM",'<img alt="" src="https://media.api-sports.io/football/teams/'+A.ti+'.png" onerror="this.remove()"> '+esc(A.t),2]];
+ const H=[["🏆 LİG",A.l,0],["🎽 MEVKİ",A.p,0],["🌍 UYRUK",'<span style="font-size:22px">'+A.fl+'</span> '+esc(A.c),0],["📊 BU SEZON",A.ap+" maç<br>"+A.g+" gol",0],["🎂 YAŞ",A.a,1],["👕 FORMA NO",A.no==null?"?":A.no,1],["🏟️ TAKIM",'<img alt="" src="https://media.api-sports.io/football/teams/'+A.ti+'.png" onerror="this.remove()"> '+esc(A.t),2]];
  $("hn").innerHTML=H.map(([k,v,n])=>end||w>=n?'<div><small>'+k+'</small>'+(typeof v==="string"&&v.includes("<")?v:esc(String(v)))+'</div>':'<div class="lk"><small>'+k+'</small>🔒 '+(n-w)+' tahmin sonra</div>').join("")}
 
 const API="https://api.scoreatlas.org";
@@ -192,7 +194,7 @@ $("q").addEventListener("keydown",e=>{const S=$("sg");if(S.hidden||!L.length)ret
 $("sg").addEventListener("pointerdown",e=>{const d=e.target.closest("[data-i]");if(d){e.preventDefault();guess(+d.dataset.i)}});
 document.addEventListener("click",e=>{if(!$("ib").contains(e.target))$("sg").hidden=true});
 $("bh").onclick=()=>$("dh").showModal();$("bs").onclick=stats;
-fetch("/oyun.json?v=2").then(r=>r.json()).then(J=>{D=J.pl.map(pl);P=new Map(D.map(p=>[p.i,p]));
+fetch("/oyun.json?v=3").then(r=>r.json()).then(J=>{D=J.pl.map(pl);P=new Map(D.map(p=>[p.i,p]));
  const qd=new URLSearchParams(location.search).get("d");day=/^\d{4}-\d\d-\d\d$/.test(qd||"")?qd:trDay();
  N=Math.max(1,Math.round((Date.parse(day)-Date.parse(J.start))/864e5)+1);ANS=P.get(J.pool[(N-1)%J.pool.length]);
  $("dn").textContent="#"+N+" · "+new Date(Date.parse(day)).toLocaleDateString("tr-TR",{day:"numeric",month:"long",timeZone:"UTC"});
