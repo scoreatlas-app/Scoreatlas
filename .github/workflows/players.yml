@@ -1,0 +1,25 @@
+name: players data
+# Elke maandag: spelersdata voor het spel en de Nederlanders-/Turks-Nederlandse pagina's verversen (transfers, goals)
+on:
+  schedule:
+    - cron: "15 4 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: players, cancel-in-progress: false }
+jobs:
+  players:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Build & push
+        run: |
+          node tools/data/players.js
+          git config user.name "ScoreAtlas Bot"; git config user.email "scoreatlas-app@users.noreply.github.com"
+          git add oyun.json spelers.json
+          if git diff --cached --quiet; then echo "ongewijzigd"; exit 0; fi
+          git commit -q -m "auto: spelersdata $(date -u +%F)"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
