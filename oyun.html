@@ -163,9 +163,10 @@ function nameBox(edit){const n=getName(),B=$("nmw");if(n&&!edit){B.innerHTML='<d
  $("nms").onclick=sv;$("nmi").onkeydown=e=>{if(e.key==="Enter")sv()}}
 async function send(){if(st.sent||day!==trDay())return;const n=getName();if(!n){nameBox(1);toast("Sıralamaya girmek için ismini yaz 👆");$("nmw").scrollIntoView({behavior:"smooth",block:"center"});return}
  try{const r=await (await fetch(API+"/oyun/score",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({d:day,id:myId,n,g:st.g,ms:(st.te||Date.now())-(st.t0||Date.now())})})).json();
-  if(r.e==="name"){LS.set("sa_oy_name","");nameBox(1);toast("Bu isim kullanılamaz");return}if(r.ok){st.sent=1;st.rank=r.r;LS.set("sa_oy_"+day,st);const e=$("rk");if(e)e.textContent="🏆 Bugün sıralamada "+r.r+". oldun ("+r.c+" oyuncu)";board()}}catch(e){}}
+  if(r.e==="name"){LS.set("sa_oy_name","");nameBox(1);toast("Bu isim kullanılamaz");return}if(r.ok){st.sent=1;if(r.r)st.rank=r.r;LS.set("sa_oy_"+day,st);const e=$("rk");if(e)e.textContent=r.r?"🏆 Bugün sıralamada "+r.r+". oldun":"✅ Sonucun kaydedildi";board()}}catch(e){}}
 async function board(){try{const r=await (await fetch(API+"/oyun/top?d="+day+"&me="+myId)).json();
- $("lbm").textContent=r.c?r.c+" kişi oynadı · "+r.w+" kişi buldu · her gece 00:00'da sıfırlanır":"Henüz kimse bitirmedi. İlk sen ol! · her gece 00:00'da sıfırlanır";
+ if(!r.open){$("lbm").textContent="Sıralama birazdan açılıyor. Oyunu bitir, ismin listede yerini alsın · her gece 00:00'da yenilenir";$("lbl").innerHTML=r.champ?'<div class="chp">👑 Dünün şampiyonu: <b>'+esc(r.champ.n)+'</b> · '+r.champ.s+'/6 · '+fmt(r.champ.ms)+'</div>':'';return}
+ $("lbm").textContent=r.c+" kişi oynadı · "+r.w+" kişi buldu · her gece 00:00'da yenilenir";
  const row=x=>'<div class="lr'+(x.r<=3&&x.s<7?" p"+x.r:"")+(x.me?" me":"")+(x.s>6?" ls":"")+'"><span class="k">'+(x.s<7?(["🥇","🥈","🥉"][x.r-1]||x.r):x.r)+'</span><span class="nn">'+esc(x.n)+'</span><span class="sc">'+(x.s<7?x.s+"/6":"X/6")+'</span><span class="tm">'+fmt(x.ms)+'</span></div>';
  $("lbl").innerHTML=(r.champ?'<div class="chp">👑 Dünün şampiyonu: <b>'+esc(r.champ.n)+'</b> · '+r.champ.s+'/6 · '+fmt(r.champ.ms)+'</div>':'')+r.top.map(row).join("")+(r.mine?'<div style="text-align:center;color:#86efac;margin:2px 0 6px">…</div>'+row(r.mine):"")}catch(e){$("lbm").textContent="Sıralama yüklenemedi"}}
 function render(){hints();$("rows").innerHTML="";st.g.forEach(i=>addRow(P.get(i)));$("lf").textContent=MAX-st.g.length;$("em").hidden=st.g.length>0;
