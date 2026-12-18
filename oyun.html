@@ -85,6 +85,18 @@ dialog{border:1px solid rgba(74,222,128,.35);border-radius:22px;background:linea
 dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(3px)}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#fff;color:#052e16;font-weight:800;padding:10px 16px;border-radius:12px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
+.nmw{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:10px 12px;border-radius:15px;background:rgba(0,0,0,.2);border:1px solid rgba(190,242,100,.3);font-size:14.5px;font-weight:700}
+.nmw input{flex:1;min-width:0;font-size:16px;padding:9px 11px;border-radius:11px;border:1.5px solid rgba(190,242,100,.5);background:rgba(2,28,21,.6);color:#fff;outline:none}
+.nmw button{border:none;border-radius:11px;padding:10px 13px;font-weight:900;background:linear-gradient(90deg,#4ade80,#bef264);color:#052e16;cursor:pointer;font-size:14px}
+.nmw .ch{background:none;color:#bef264;padding:4px 6px;text-decoration:underline;font-weight:700}
+.lb{margin-top:14px}
+.lb h3{margin:0 0 2px;font-size:20px;font-weight:900}.lb .lm{color:#a7f3d0;font-size:13px;margin-bottom:10px}
+.lr{display:grid;grid-template-columns:38px 1fr 54px 58px;align-items:center;gap:6px;padding:10px 12px;border-radius:13px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);margin-bottom:6px;font-size:15px}
+.lr .k{font-weight:900;color:#86efac;text-align:center}.lr .nn{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lr .sc{text-align:center;font-weight:900}.lr .tm{text-align:right;color:#a7f3d0;font-size:13px;font-variant-numeric:tabular-nums}
+.lr.p1{background:linear-gradient(90deg,rgba(250,204,21,.28),rgba(255,255,255,.04));border-color:rgba(250,204,21,.5)}.lr.p2{background:linear-gradient(90deg,rgba(226,232,240,.2),rgba(255,255,255,.04))}.lr.p3{background:linear-gradient(90deg,rgba(217,119,6,.25),rgba(255,255,255,.04))}
+.lr.me{border:2px solid #bef264;box-shadow:0 0 18px rgba(190,242,100,.25)}
+.lr.ls .sc{color:#fca5a5}
+.chp{margin-bottom:10px;padding:10px 12px;border-radius:13px;background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.35);font-size:14px}
 footer{margin-top:18px;text-align:center;font-size:13px;color:#86efac}
 @media(max-width:420px){h1{font-size:32px}.row>div{font-size:13px}}
 </style>
@@ -98,6 +110,7 @@ footer{margin-top:18px;text-align:center;font-size:13px;color:#86efac}
 <p class="sub">Bugünün Süper Lig oyuncusunu 6 denemede bul. Her gün yeni bir oyuncu.</p>
 <div class="card">
  <div class="who"><div class="ph" id="ph">❔</div><div><div class="t" id="dn">#1</div><div class="n" id="wn">Bu oyuncu kim?</div><div class="dots" id="dt"></div></div><div class="left"><b id="lf">6</b>hak kaldı</div></div>
+ <div id="nmw"></div>
  <div class="sec">İPUÇLARI</div><div class="hn" id="hn"></div>
  <div class="inp" id="ib"><input id="q" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Oyuncu adı yaz… (örn. Szymański)"><div class="sug" id="sg" hidden></div></div>
  <div class="sec" id="tsec">TAHMİNLERİN</div><div class="hd"><span>TAKIM</span><span>MEVKİ</span><span>UYRUK</span><span>YAŞ</span><span>FORMA</span><span>GOL</span></div>
@@ -105,6 +118,7 @@ footer{margin-top:18px;text-align:center;font-size:13px;color:#86efac}
  <div class="empty" id="em">Yukarıdaki ipuçlarıyla ilk tahminini yap. Her yanlış tahminde yeni bir ipucu açılır 👇<br><span class="lgd" style="background:#22c55e"></span>aynı &nbsp; <span class="lgd" style="background:#eab308"></span>çok yakın &nbsp; ↑↓ daha büyük / küçük</div>
  <div class="end" id="end" hidden></div>
 </div>
+<div class="card lb" id="lb"><h3>🏆 Bugünün Sıralaması</h3><div class="lm" id="lbm">Yükleniyor…</div><div id="lbl"></div></div>
 <footer>Veriler: Süper Lig 2026/27 sezonu · <a href="/">Canlı skorlar için ScoreAtlas</a></footer>
 </div>
 <dialog id="dh"><h2 style="margin:0 0 6px">Nasıl oynanır?</h2><ul class="how">
@@ -138,19 +152,35 @@ function emo(g){return cells(g).map(([k])=>k==="g"?"🟩":k==="y"?"🟨":"⬛").
 function hints(){const A=ANS,w=st.g.filter(i=>i!==ANS.i).length,end=st.w||st.g.length>=MAX;$("dt").innerHTML=Array.from({length:MAX},(_,k)=>"<i class=\""+(k<st.g.length?(st.g[k]===A.i?"k":"u"):"")+"\"></i>").join("");
  const H=[["🎽 MEVKİ",A.p,0],["🌍 UYRUK",'<span style="font-size:22px">'+A.fl+'</span> '+esc(A.c),0],["📊 BU SEZON",A.ap+" maç<br>"+A.g+" gol",0],["🎂 YAŞ",A.a,1],["👕 FORMA NO",A.no==null?"?":A.no,2],["🏟️ TAKIM",'<img alt="" src="https://media.api-sports.io/football/teams/'+A.ti+'.png" onerror="this.remove()"> '+esc(A.t),3]];
  $("hn").innerHTML=H.map(([k,v,n])=>end||w>=n?'<div><small>'+k+'</small>'+(typeof v==="string"&&v.includes("<")?v:esc(String(v)))+'</div>':'<div class="lk"><small>'+k+'</small>🔒 '+(n-w)+' tahmin sonra</div>').join("")}
+
+const API="https://api.scoreatlas.org";
+const myId=(()=>{let v=LS.get("sa_oy_id","");if(!/^[a-f0-9]{16}$/.test(v)){v=[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,"0")).join("");LS.set("sa_oy_id",v)}return v})();
+const getName=()=>LS.get("sa_oy_name","");
+const fmt=ms=>{const t=Math.round(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return h?h+"sa "+m+"dk":m+":"+String(s).padStart(2,"0")};
+function nameBox(edit){const n=getName(),B=$("nmw");if(n&&!edit){B.innerHTML='<div class="nmw">👤 <span style="flex:1">Sıralamadaki ismin: <b>'+esc(n)+'</b></span><button class="ch" id="nmc">değiştir</button></div>';$("nmc").onclick=()=>nameBox(1);return}
+ B.innerHTML='<div class="nmw">👤 <input id="nmi" maxlength="18" placeholder="İsmini yaz (sıralamada görünür)" value="'+esc(n)+'"><button id="nms">Kaydet</button></div>';
+ const sv=()=>{const v=$("nmi").value.replace(/\s+/g," ").trim();if(v.length<2){toast("En az 2 harf yaz");return}LS.set("sa_oy_name",v.slice(0,18));nameBox();toast("Kaydedildi ✅");if((st.w||st.g.length>=MAX)&&!st.sent)send()};
+ $("nms").onclick=sv;$("nmi").onkeydown=e=>{if(e.key==="Enter")sv()}}
+async function send(){if(st.sent||day!==trDay())return;const n=getName();if(!n){nameBox(1);toast("Sıralamaya girmek için ismini yaz 👆");$("nmw").scrollIntoView({behavior:"smooth",block:"center"});return}
+ try{const r=await (await fetch(API+"/oyun/score",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({d:day,id:myId,n,g:st.g,ms:(st.te||Date.now())-(st.t0||Date.now())})})).json();
+  if(r.e==="name"){LS.set("sa_oy_name","");nameBox(1);toast("Bu isim kullanılamaz");return}if(r.ok){st.sent=1;st.rank=r.r;LS.set("sa_oy_"+day,st);const e=$("rk");if(e)e.textContent="🏆 Bugün sıralamada "+r.r+". oldun ("+r.c+" oyuncu)";board()}}catch(e){}}
+async function board(){try{const r=await (await fetch(API+"/oyun/top?d="+day+"&me="+myId)).json();
+ $("lbm").textContent=r.c?r.c+" kişi oynadı · "+r.w+" kişi buldu · her gece 00:00'da sıfırlanır":"Henüz kimse bitirmedi. İlk sen ol! · her gece 00:00'da sıfırlanır";
+ const row=x=>'<div class="lr'+(x.r<=3&&x.s<7?" p"+x.r:"")+(x.me?" me":"")+(x.s>6?" ls":"")+'"><span class="k">'+(x.s<7?(["🥇","🥈","🥉"][x.r-1]||x.r):x.r)+'</span><span class="nn">'+esc(x.n)+'</span><span class="sc">'+(x.s<7?x.s+"/6":"X/6")+'</span><span class="tm">'+fmt(x.ms)+'</span></div>';
+ $("lbl").innerHTML=(r.champ?'<div class="chp">👑 Dünün şampiyonu: <b>'+esc(r.champ.n)+'</b> · '+r.champ.s+'/6 · '+fmt(r.champ.ms)+'</div>':'')+r.top.map(row).join("")+(r.mine?'<div style="text-align:center;color:#86efac;margin:2px 0 6px">…</div>'+row(r.mine):"")}catch(e){$("lbm").textContent="Sıralama yüklenemedi"}}
 function render(){hints();$("rows").innerHTML="";st.g.forEach(i=>addRow(P.get(i)));$("lf").textContent=MAX-st.g.length;$("em").hidden=st.g.length>0;
  const done=st.w||st.g.length>=MAX;$("ib").hidden=done;if(done)fin()}
 function fin(){const A=ANS,w=st.w;$("ph").classList.add("on");$("wn").textContent=A.n;const res=(w?st.g.length:"X")+"/"+MAX;
  const grid=st.g.map(i=>emo(P.get(i))).join("\n");
- const share="⚽ ScoreAtlas · Günün Futbolcusu #"+N+" · "+res+"\n"+grid+"\nscoreatlas.org/oyun.html";
- $("end").hidden=false;$("end").innerHTML='<h2>'+(w?["Efsane! 🤯","Harika! 🔥","Çok iyi! 👏","Güzel! 💪","Az kalsın! 😅","Son anda! 😮‍💨"][st.g.length-1]:"Bu sefer olmadı 😔")+'</h2><div>Günün futbolcusu: <b>'+esc(A.n)+'</b> · '+esc(A.t)+'</div><div class="grid">'+grid.replace(/\n/g,"<br>")+'</div><button class="btn b1" id="sh">📤 Sonucu paylaş</button><a class="btn b2" target="_blank" rel="noopener" href="https://x.com/intent/post?text='+encodeURIComponent(share)+'">𝕏 Paylaş</a><div class="nx" id="nx"></div>';
+ const share="⚽ ScoreAtlas · Günün Futbolcusu #"+N+" · "+res+(st.rank?" · 🏆 "+st.rank+".":"")+"\n"+grid+"\nscoreatlas.org/oyun.html";
+ $("end").hidden=false;$("end").innerHTML='<h2>'+(w?["Efsane! 🤯","Harika! 🔥","Çok iyi! 👏","Güzel! 💪","Az kalsın! 😅","Son anda! 😮‍💨"][st.g.length-1]:"Bu sefer olmadı 😔")+'</h2><div>Günün futbolcusu: <b>'+esc(A.n)+'</b> · '+esc(A.t)+'</div><div id="rk" style="margin-top:6px;font-weight:800;color:#bef264">'+(st.rank?'🏆 Bugün sıralamada '+st.rank+'. oldun':'')+'</div><div class="grid">'+grid.replace(/\n/g,"<br>")+'</div><button class="btn b1" id="sh">📤 Sonucu paylaş</button><a class="btn b2" target="_blank" rel="noopener" href="https://x.com/intent/post?text='+encodeURIComponent(share)+'">𝕏 Paylaş</a><div class="nx" id="nx"></div>';
  $("sh").onclick=async()=>{try{if(navigator.share){await navigator.share({text:share});return}}catch(e){if(e&&e.name==="AbortError")return}try{await navigator.clipboard.writeText(share);toast("Kopyalandı ✅")}catch(e){prompt("Kopyala:",share)}};
  const tick=()=>{const n=new Date(Date.now()+3*36e5),ms=864e5-(n.getUTCHours()*36e5+n.getUTCMinutes()*6e4+n.getUTCSeconds()*1e3),h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);const e=$("nx");if(e)e.textContent="Yeni oyuncu: "+h+" sa "+m+" dk "+s+" sn sonra";};tick();clearInterval(window._tk);window._tk=setInterval(tick,1000)}
 function stats(){const S=LS.get("sa_oy_s",{p:0,w:0,cur:0,best:0,last:""});$("stx").innerHTML=[["Oynanan",S.p],["Kazanma %",S.p?Math.round(100*S.w/S.p):0],["Seri",S.cur],["En iyi seri",S.best]].map(([a,b])=>"<div><b>"+b+"</b>"+a+"</div>").join("");$("ds").showModal()}
 function done(win){const S=LS.get("sa_oy_s",{p:0,w:0,cur:0,best:0,last:""});if(S.last===day)return;const y=new Date(Date.parse(day)-864e5).toISOString().slice(0,10);S.p++;if(win){S.w++;S.cur=S.last===y&&S.cw?S.cur+1:1;S.best=Math.max(S.best,S.cur)}else S.cur=0;S.cw=win;S.last=day;LS.set("sa_oy_s",S)}
-function guess(i){if(st.w||st.g.length>=MAX||st.g.includes(i))return;st.g.push(i);if(i===ANS.i)st.w=1;LS.set("sa_oy_"+day,st);
+function guess(i){if(st.w||st.g.length>=MAX||st.g.includes(i))return;st.g.push(i);if(i===ANS.i)st.w=1;if(st.w||st.g.length>=MAX)st.te=Date.now();LS.set("sa_oy_"+day,st);
  $("q").value="";$("sg").hidden=true;addRow(P.get(i));$("lf").textContent=MAX-st.g.length;$("em").hidden=true;hints();
- if(st.w||st.g.length>=MAX){done(!!st.w);$("ib").hidden=true;setTimeout(fin,350)}}
+ if(st.w||st.g.length>=MAX){done(!!st.w);$("ib").hidden=true;setTimeout(fin,350);send()}}
 let sel=0,L=[];
 function sug(){const q=nz($("q").value).trim();const S=$("sg");if(q.length<2){S.hidden=true;return}const ws=q.split(/\s+/);
  L=D.filter(p=>!st.g.includes(p.i)&&ws.every(w=>p.s.split(" ").some(x=>x.startsWith(w)))).sort((a,b)=>b.ap-a.ap).slice(0,8);sel=0;
@@ -166,7 +196,7 @@ fetch("/oyun.json?v=1").then(r=>r.json()).then(J=>{D=J.pl.map(pl);P=new Map(D.ma
  N=Math.max(1,Math.round((Date.parse(day)-Date.parse(J.start))/864e5)+1);ANS=P.get(J.pool[(N-1)%J.pool.length]);
  $("dn").textContent="#"+N+" · "+new Date(Date.parse(day)).toLocaleDateString("tr-TR",{day:"numeric",month:"long",timeZone:"UTC"});
  $("ph").innerHTML='<img alt="" src="https://media.api-sports.io/football/players/'+ANS.i+'.png" onerror="this.parentNode.textContent=\'❔\'">';
- st=LS.get("sa_oy_"+day,{g:[],w:0});render();if(!LS.get("sa_oy_seen",0)){LS.set("sa_oy_seen",1);$("dh").showModal()}
+ st=LS.get("sa_oy_"+day,{g:[],w:0});if(!st.t0){st.t0=Date.now();LS.set("sa_oy_"+day,st)}nameBox();render();board();setInterval(board,60000);if((st.w||st.g.length>=MAX)&&!st.sent)send();if(!LS.get("sa_oy_seen",0)){LS.set("sa_oy_seen",1);$("dh").showModal()}
 }).catch(()=>{$("wn").textContent="Yüklenemedi, sayfayı yenile"});
 })();
 </script>
